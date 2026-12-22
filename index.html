@@ -1,0 +1,4895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const _s = JSON.parse(localStorage.getItem('spender_state_v1') || 'null');
+      if (_s && (_s.theme === 'dark' || _s.theme === 'light')) {
+        document.querySelector('meta[name="color-scheme"]').content = _s.theme;
+      }
+    } catch {}
+  </script>
+  <title>Spender — Cálculo de Ingresos y Gastos por Nodos</title>
+  <style>
+    /* ==========================================================================
+       1. TOKENS & COLOR SCHEME (Light Dotted Paper & Dark Slate Sketch)
+       ========================================================================== */
+    :root {
+      color-scheme: light dark;
+
+      /* Light theme raw palette (Warm Dotted Notebook Paper) */
+      --bg-app-l: #f3f1eb;
+      --bg-sheet-l: #fbfaf6;
+      --bg-sidebar-l: #f7f5ef;
+      --bg-node-l: #ffffff;
+      --bg-node-hover-l: #fdfcf9;
+      --bg-subtotal-l: rgba(22, 128, 60, 0.045);
+      --bg-subtotal-neg-l: rgba(190, 18, 60, 0.05);
+      --bg-balance-l: rgba(22, 128, 60, 0.085);
+      --bg-balance-neg-l: rgba(190, 18, 60, 0.09);
+      --dot-color-l: rgba(110, 106, 96, 0.24);
+
+      --text-main-l: #1e242b;
+      --text-label-l: #263248;
+      --text-muted-l: #6e7785;
+      --text-faint-l: #9aa2af;
+
+      --border-outer-l: #dcd8ce;
+      --border-node-l: #d5d1c6;
+      --border-node-strong-l: #b7b2a4;
+      --rule-line-l: #3a3f47;
+
+      --green-ink-l: #167c3c;
+      --green-soft-l: rgba(22, 124, 60, 0.12);
+      --green-border-l: rgba(22, 124, 60, 0.32);
+
+      --red-ink-l: #be123c;
+      --red-soft-l: rgba(190, 18, 60, 0.10);
+      --red-border-l: rgba(190, 18, 60, 0.28);
+
+      --neutral-ink-l: #64748b;
+      --neutral-soft-l: rgba(100, 116, 139, 0.12);
+      --neutral-border-l: rgba(100, 116, 139, 0.34);
+
+      --accent-l: #2563eb;
+      --shadow-sheet-l: 0 12px 36px -12px rgba(28, 25, 20, 0.12), 0 2px 6px rgba(28, 25, 20, 0.05);
+      --shadow-node-l: 0 1px 2px rgba(28, 25, 20, 0.05);
+      --shadow-lifted-l: 0 16px 34px -8px rgba(20, 20, 18, 0.22), 0 4px 10px rgba(20, 20, 18, 0.10);
+
+      /* Dark theme raw palette (Obsidian Blackboard / Wireframe Sketch) */
+      --bg-app-d: #111315;
+      --bg-sheet-d: #171a1d;
+      --bg-sidebar-d: #15181b;
+      --bg-node-d: #1e2226;
+      --bg-node-hover-d: #23282d;
+      --bg-subtotal-d: rgba(74, 222, 128, 0.06);
+      --bg-subtotal-neg-d: rgba(251, 113, 133, 0.07);
+      --bg-balance-d: rgba(74, 222, 128, 0.11);
+      --bg-balance-neg-d: rgba(251, 113, 133, 0.12);
+      --dot-color-d: rgba(255, 255, 255, 0.11);
+
+      --text-main-d: #eceff4;
+      --text-label-d: #d8dee9;
+      --text-muted-d: #8b95a5;
+      --text-faint-d: #5e6775;
+
+      --border-outer-d: #2e343b;
+      --border-node-d: #363d46;
+      --border-node-strong-d: #56606d;
+      --rule-line-d: #c9d1d9;
+
+      --green-ink-d: #4ade80;
+      --green-soft-d: rgba(74, 222, 128, 0.13);
+      --green-border-d: rgba(74, 222, 128, 0.36);
+
+      --red-ink-d: #fb7185;
+      --red-soft-d: rgba(251, 113, 133, 0.13);
+      --red-border-d: rgba(251, 113, 133, 0.36);
+
+      --neutral-ink-d: #94a3b8;
+      --neutral-soft-d: rgba(148, 163, 184, 0.14);
+      --neutral-border-d: rgba(148, 163, 184, 0.36);
+
+      --accent-d: #60a5fa;
+      --shadow-sheet-d: 0 18px 44px -12px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-node-d: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-lifted-d: 0 20px 42px -8px rgba(0, 0, 0, 0.68), 0 6px 14px rgba(0, 0, 0, 0.45);
+
+      /* Default assignments + fallback media query before light-dark() */
+      --bg-app: var(--bg-app-l);
+      --bg-sheet: var(--bg-sheet-l);
+      --bg-sidebar: var(--bg-sidebar-l);
+      --bg-node: var(--bg-node-l);
+      --bg-node-hover: var(--bg-node-hover-l);
+      --bg-subtotal: var(--bg-subtotal-l);
+      --bg-subtotal-neg: var(--bg-subtotal-neg-l);
+      --bg-balance: var(--bg-balance-l);
+      --bg-balance-neg: var(--bg-balance-neg-l);
+      --dot-color: var(--dot-color-l);
+      --text-main: var(--text-main-l);
+      --text-label: var(--text-label-l);
+      --text-muted: var(--text-muted-l);
+      --text-faint: var(--text-faint-l);
+      --border-outer: var(--border-outer-l);
+      --border-node: var(--border-node-l);
+      --border-node-strong: var(--border-node-strong-l);
+      --rule-line: var(--rule-line-l);
+      --green-ink: var(--green-ink-l);
+      --green-soft: var(--green-soft-l);
+      --green-border: var(--green-border-l);
+      --red-ink: var(--red-ink-l);
+      --red-soft: var(--red-soft-l);
+      --red-border: var(--red-border-l);
+      --neutral-ink: var(--neutral-ink-l);
+      --neutral-soft: var(--neutral-soft-l);
+      --neutral-border: var(--neutral-border-l);
+      --accent: var(--accent-l);
+      --shadow-sheet: var(--shadow-sheet-l);
+      --shadow-node: var(--shadow-node-l);
+      --shadow-lifted: var(--shadow-lifted-l);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-calc: 'SF Pro Rounded', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --drop-marker-color: var(--accent);
+      --calc-col-width: 248px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        --bg-app: var(--bg-app-d);
+        --bg-sheet: var(--bg-sheet-d);
+        --bg-sidebar: var(--bg-sidebar-d);
+        --bg-node: var(--bg-node-d);
+        --bg-node-hover: var(--bg-node-hover-d);
+        --bg-subtotal: var(--bg-subtotal-d);
+        --bg-subtotal-neg: var(--bg-subtotal-neg-d);
+        --bg-balance: var(--bg-balance-d);
+        --bg-balance-neg: var(--bg-balance-neg-d);
+        --dot-color: var(--dot-color-d);
+        --text-main: var(--text-main-d);
+        --text-label: var(--text-label-d);
+        --text-muted: var(--text-muted-d);
+        --text-faint: var(--text-faint-d);
+        --border-outer: var(--border-outer-d);
+        --border-node: var(--border-node-d);
+        --border-node-strong: var(--border-node-strong-d);
+        --rule-line: var(--rule-line-d);
+        --green-ink: var(--green-ink-d);
+        --green-soft: var(--green-soft-d);
+        --green-border: var(--green-border-d);
+        --red-ink: var(--red-ink-d);
+        --red-soft: var(--red-soft-d);
+        --red-border: var(--red-border-d);
+        --neutral-ink: var(--neutral-ink-d);
+        --neutral-soft: var(--neutral-soft-d);
+        --neutral-border: var(--neutral-border-d);
+        --accent: var(--accent-d);
+        --shadow-sheet: var(--shadow-sheet-d);
+        --shadow-node: var(--shadow-node-d);
+        --shadow-lifted: var(--shadow-lifted-d);
+      }
+    }
+
+    /* Reflect <meta name="color-scheme"> overrides in CSS */
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --shadow-sheet: var(--shadow-sheet-d);
+      --shadow-node: var(--shadow-node-d);
+      --shadow-lifted: var(--shadow-lifted-d);
+      --dot-color: var(--dot-color-d);
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --shadow-sheet: var(--shadow-sheet-l);
+      --shadow-node: var(--shadow-node-l);
+      --shadow-lifted: var(--shadow-lifted-l);
+      --dot-color: var(--dot-color-l);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg-app: light-dark(var(--bg-app-l), var(--bg-app-d));
+        --bg-sheet: light-dark(var(--bg-sheet-l), var(--bg-sheet-d));
+        --bg-sidebar: light-dark(var(--bg-sidebar-l), var(--bg-sidebar-d));
+        --bg-node: light-dark(var(--bg-node-l), var(--bg-node-d));
+        --bg-node-hover: light-dark(var(--bg-node-hover-l), var(--bg-node-hover-d));
+        --bg-subtotal: light-dark(var(--bg-subtotal-l), var(--bg-subtotal-d));
+        --bg-subtotal-neg: light-dark(var(--bg-subtotal-neg-l), var(--bg-subtotal-neg-d));
+        --bg-balance: light-dark(var(--bg-balance-l), var(--bg-balance-d));
+        --bg-balance-neg: light-dark(var(--bg-balance-neg-l), var(--bg-balance-neg-d));
+        --text-main: light-dark(var(--text-main-l), var(--text-main-d));
+        --text-label: light-dark(var(--text-label-l), var(--text-label-d));
+        --text-muted: light-dark(var(--text-muted-l), var(--text-muted-d));
+        --text-faint: light-dark(var(--text-faint-l), var(--text-faint-d));
+        --border-outer: light-dark(var(--border-outer-l), var(--border-outer-d));
+        --border-node: light-dark(var(--border-node-l), var(--border-node-d));
+        --border-node-strong: light-dark(var(--border-node-strong-l), var(--border-node-strong-d));
+        --rule-line: light-dark(var(--rule-line-l), var(--rule-line-d));
+        --green-ink: light-dark(var(--green-ink-l), var(--green-ink-d));
+        --green-soft: light-dark(var(--green-soft-l), var(--green-soft-d));
+        --green-border: light-dark(var(--green-border-l), var(--green-border-d));
+        --red-ink: light-dark(var(--red-ink-l), var(--red-ink-d));
+        --red-soft: light-dark(var(--red-soft-l), var(--red-soft-d));
+        --red-border: light-dark(var(--red-border-l), var(--red-border-d));
+        --neutral-ink: light-dark(var(--neutral-ink-l), var(--neutral-ink-d));
+        --neutral-soft: light-dark(var(--neutral-soft-l), var(--neutral-soft-d));
+        --neutral-border: light-dark(var(--neutral-border-l), var(--neutral-border-d));
+        --accent: light-dark(var(--accent-l), var(--accent-d));
+      }
+    }
+
+    /* ==========================================================================
+       2. BASE & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      accent-color: var(--accent);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html.is-dragging,
+    html.is-dragging * {
+      cursor: grabbing !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: clamp(12px, 2.5vw, 28px);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Accessible focus ring for keyboard users */
+    :where(button, input, [tabindex]):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       3. APP SHELL & RIGHT PASTEL DOCUMENT SEPARATOR TABS
+       ========================================================================== */
+    .notebook-stage {
+      width: min(1182px, 100%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .app-frame {
+      flex: 0 1 1040px;
+      min-width: 0;
+      width: 100%;
+      background-color: var(--bg-sheet);
+      border: 1.5px solid var(--border-outer);
+      border-radius: 22px;
+      box-shadow: var(--shadow-sheet);
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      overflow: clip;
+      align-self: flex-start;
+      min-height: min(860px, calc(100dvh - 56px));
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Subtle pastel divider ribbon along the edge where the active tab joins the page */
+    .app-frame::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 4px;
+      background-color: var(--active-tab-bg, transparent);
+      pointer-events: none;
+      z-index: 15;
+      transition: background-color 160ms ease;
+    }
+
+    /* Right-hand Pastel Notebook Divider Tabs */
+    .doc-tabs-rail {
+      flex: 0 0 142px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 68px;
+      margin-left: -1.5px;
+      position: sticky;
+      top: 32px;
+      z-index: 3;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .doc-tabs-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+    }
+
+    /* 8-Color Curated Pastel Stationery Palette */
+    .doc-tab-item[data-color="0"] { --tab-bg: #cfe7fb; --tab-border: #9bc3e8; --tab-ink: #193855; }
+    .doc-tab-item[data-color="1"] { --tab-bg: #cbf0d9; --tab-border: #93d6ae; --tab-ink: #153c26; }
+    .doc-tab-item[data-color="2"] { --tab-bg: #fde0c4; --tab-border: #ebb684; --tab-ink: #4c270a; }
+    .doc-tab-item[data-color="3"] { --tab-bg: #e0d4fc; --tab-border: #b8a3ee; --tab-ink: #2c1b57; }
+    .doc-tab-item[data-color="4"] { --tab-bg: #fbd2de; --tab-border: #eca0b7; --tab-ink: #4e1728; }
+    .doc-tab-item[data-color="5"] { --tab-bg: #fdf0b8; --tab-border: #e5cd70; --tab-ink: #463707; }
+    .doc-tab-item[data-color="6"] { --tab-bg: #c6eef0; --tab-border: #8dd2d6; --tab-ink: #113b3e; }
+    .doc-tab-item[data-color="7"] { --tab-bg: #f5d3f0; --tab-border: #dfa2d6; --tab-ink: #451840; }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .doc-tab-item {
+      filter: brightness(0.90) saturate(0.92);
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .doc-tab-item[data-active="true"] {
+      filter: brightness(0.97) saturate(0.96);
+    }
+
+    .doc-tab-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 128px;
+      min-height: 40px;
+      background-color: var(--tab-bg);
+      border: 1.5px solid var(--tab-border);
+      border-left: 1.5px solid var(--border-outer);
+      border-radius: 0 12px 12px 0;
+      box-shadow: inset 6px 0 7px -5px rgba(0, 0, 0, 0.22), 2px 3px 7px rgba(0, 0, 0, 0.06);
+      transition: width 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+    }
+
+    .doc-tab-item[data-active="false"]:hover {
+      width: 135px;
+      box-shadow: inset 4px 0 6px -4px rgba(0, 0, 0, 0.18), 4px 4px 10px rgba(0, 0, 0, 0.10);
+    }
+
+    .doc-tab-item[data-active="true"] {
+      width: 142px;
+      border-left-color: var(--tab-bg);
+      box-shadow: 5px 4px 14px rgba(0, 0, 0, 0.12);
+      z-index: 4;
+    }
+
+    .doc-tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--tab-ink);
+      font-family: var(--font-calc);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: left;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 26px 8px 12px;
+      border-radius: 0 11px 11px 0;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .doc-tab-item[data-active="true"] .doc-tab-btn {
+      font-weight: 750;
+    }
+
+    .doc-tab-item[data-closable="false"] .doc-tab-btn {
+      padding-right: 12px;
+    }
+
+    .doc-tab-close {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--tab-ink);
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 120ms ease, background-color 120ms ease;
+    }
+
+    .doc-tab-item[data-closable="false"] .doc-tab-close {
+      display: none;
+    }
+
+    .doc-tab-item:is(:hover, :focus-within, [data-active="true"]) .doc-tab-close {
+      opacity: 0.62;
+    }
+
+    .doc-tab-close:hover,
+    .doc-tab-close:focus-visible {
+      opacity: 1 !important;
+      background-color: rgba(0, 0, 0, 0.11);
+    }
+
+    @media (hover: none) {
+      .doc-tab-close {
+        opacity: 0.65;
+      }
+    }
+
+    .doc-tab-add {
+      appearance: none;
+      background-color: var(--bg-sidebar);
+      color: var(--text-muted);
+      border: 1.5px dashed var(--border-node-strong);
+      border-left: 1.5px solid var(--border-outer);
+      border-radius: 0 11px 11px 0;
+      padding: 7px 12px;
+      min-height: 36px;
+      width: 112px;
+      font-family: var(--font-calc);
+      font-size: 0.8rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: width 140ms ease, color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .doc-tab-add:hover {
+      width: 122px;
+      background-color: var(--bg-node);
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .doc-tab-add:active {
+      scale: 0.98;
+    }
+
+    /* ==========================================================================
+       4. LEFT SIDEBAR / NODE TOOLBOX
+       ========================================================================== */
+    .toolbox {
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-outer);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .toolbox-sticky {
+      position: sticky;
+      top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-ink) 50%, var(--red-ink) 50%);
+      flex-shrink: 0;
+    }
+
+    .toolbox-hint {
+      margin: -12px 0 0;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .palette-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .palette-node {
+      appearance: none;
+      width: 100%;
+      background-color: var(--bg-node);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-node);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-family: var(--font-calc);
+      font-size: 0.96rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: grab;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      box-shadow: var(--shadow-node);
+      transition: transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+    }
+
+    .palette-node:hover {
+      background-color: var(--bg-node-hover);
+      border-color: var(--border-node-strong);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
+      transform: translateY(-1px);
+    }
+
+    .palette-node:active {
+      transform: scale(0.98);
+    }
+
+    .palette-node-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .palette-sym {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .palette-node[data-node-type="income"] {
+      border-color: var(--green-border);
+    }
+    .palette-node[data-node-type="income"] .palette-sym {
+      background-color: var(--green-soft);
+      color: var(--green-ink);
+    }
+
+    .palette-node[data-node-type="expense"] {
+      border-color: var(--red-border);
+    }
+    .palette-node[data-node-type="expense"] .palette-sym {
+      background-color: var(--red-soft);
+      color: var(--red-ink);
+    }
+
+    .palette-node[data-node-type="neutral"] {
+      border-color: var(--neutral-border);
+      border-style: dashed;
+    }
+    .palette-node[data-node-type="neutral"] .palette-sym {
+      background-color: var(--neutral-soft);
+      color: var(--neutral-ink);
+    }
+
+    .palette-node[data-node-type="subtotal"] .palette-sym {
+      background-color: rgba(128, 128, 128, 0.14);
+      color: var(--text-main);
+    }
+
+    .palette-node[data-node-type="balance"] {
+      border-width: 2px;
+      border-color: var(--border-node-strong);
+    }
+    .palette-node[data-node-type="balance"] .palette-sym {
+      background-color: rgba(128, 128, 128, 0.18);
+      color: var(--text-main);
+      letter-spacing: -0.05em;
+    }
+
+    .palette-grip {
+      color: var(--text-faint);
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    /* Mobile compact icon cluster (hidden on desktop > 820px) */
+    .mobile-actions-cluster {
+      display: none;
+    }
+
+    .mobile-icon-btn {
+      appearance: none;
+      width: 36px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-node);
+      background-color: var(--bg-node);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-node);
+      transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease, scale 120ms ease;
+    }
+
+    .mobile-icon-btn:hover:not(:disabled) {
+      background-color: var(--bg-node-hover);
+      border-color: var(--border-node-strong);
+    }
+
+    .mobile-icon-btn:active:not(:disabled) {
+      scale: 0.94;
+    }
+
+    .mobile-icon-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .mobile-icon-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: rgba(37, 99, 235, 0.09);
+    }
+
+    .mobile-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
+    }
+
+    .mobile-bar-sep {
+      width: 1px;
+      height: 22px;
+      background-color: var(--border-outer);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    /* Toolbox Secondary Controls */
+    .toolbox-footer-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbox-divider {
+      height: 1px;
+      background-color: var(--border-outer);
+      margin: 2px 0;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .segmented-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background-color: rgba(128, 128, 128, 0.09);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--bg-node);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .utility-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .util-btn {
+      appearance: none;
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-outer);
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease, scale 120ms ease;
+    }
+
+    .util-btn:hover:not(:disabled) {
+      background-color: var(--bg-node);
+      color: var(--text-main);
+      border-color: var(--border-node-strong);
+    }
+
+    .util-btn:active:not(:disabled) {
+      scale: 0.97;
+    }
+
+    .util-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .shortcuts-note {
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--text-faint);
+      margin: 0;
+    }
+
+    .shortcuts-note kbd {
+      font-family: inherit;
+      font-size: 0.69rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-outer);
+      background-color: var(--bg-node);
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. MAIN CALCULATION CANVAS (Bullet-Journal Dot Grid)
+       ========================================================================== */
+    .canvas-area {
+      position: relative;
+      background-color: var(--bg-sheet);
+      background-image: radial-gradient(circle, var(--dot-color) 1.15px, transparent 1.15px);
+      background-size: 20px 20px;
+      background-position: 10px 10px;
+      padding: clamp(20px, 3.5vw, 40px) clamp(14px, 3vw, 38px) 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sheet-header {
+      width: min(630px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 0 8px;
+    }
+
+    .sheet-title-input {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-calc);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      padding: 4px 8px;
+      margin-left: -8px;
+      border-radius: 8px;
+      width: min(320px, 65%);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .sheet-title-input:hover {
+      border-color: var(--border-outer);
+      background-color: rgba(128, 128, 128, 0.05);
+    }
+
+    .sheet-title-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--bg-node);
+    }
+
+    .sheet-stats {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       6. DRAGGABLE NODE LIST & DROP MARKER
+       ========================================================================== */
+    .ledger-list {
+      position: relative;
+      list-style: none;
+      margin: 0;
+      padding: 6px 0;
+      width: min(630px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Drop marker rendered via ::before (ring) and ::after (line), fixed coordinates */
+    .ledger-list[data-drop]::before,
+    .ledger-list[data-drop]::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .ledger-list[data-drop]::before {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2.5px solid var(--drop-marker-color);
+      background-color: var(--bg-sheet);
+      left: calc(var(--drop-x, 0px) - 5px);
+      top: calc(var(--drop-y, 0px) - 5px);
+      box-shadow: 0 0 0 2px var(--bg-sheet);
+    }
+
+    .ledger-list[data-drop]::after {
+      height: 2.5px;
+      border-radius: 2px;
+      background-color: var(--drop-marker-color);
+      left: calc(var(--drop-x, 0px) + 5px);
+      top: calc(var(--drop-y, 0px) - 1.25px);
+      width: max(0px, calc(var(--drop-w, 0px) - 5px));
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.35);
+    }
+
+    @media (forced-colors: active) {
+      .ledger-list[data-drop]::before { border-color: Highlight; }
+      .ledger-list[data-drop]::after { background-color: Highlight; }
+    }
+
+    /* ==========================================================================
+       7. INDIVIDUAL LEDGER ROW (NODE)
+       ========================================================================== */
+    .ledger-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) var(--calc-col-width) 58px;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 4px;
+      border-radius: 14px;
+      scroll-margin: 18px;
+      transition: opacity 150ms ease;
+    }
+
+    .ledger-row:last-child {
+      margin-bottom: 16px;
+    }
+
+    /* Subtle hover lane */
+    .ledger-row:hover {
+      background-color: rgba(128, 128, 128, 0.04);
+    }
+
+    /* Focus ring on whole row when its drag handle is keyboard-focused */
+    .ledger-row:has(.drag-handle:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      background-color: rgba(37, 99, 235, 0.05);
+    }
+
+    /* Pointer-lifted or keyboard-grabbed state */
+    .ledger-row.is-lifted,
+    .ledger-row.is-kb-grabbed {
+      z-index: 40;
+      background-color: var(--bg-sheet);
+      box-shadow: var(--shadow-lifted);
+      scale: 1.015;
+    }
+
+    .ledger-row.is-lifted {
+      pointer-events: none;
+    }
+
+    /* First row placed after the final == Balance gets a clean section divider above it */
+    .ledger-row.is-first-after-balance {
+      margin-top: 22px;
+    }
+
+    .ledger-row.is-first-after-balance::before {
+      content: "Fuera del balance";
+      position: absolute;
+      top: -17px;
+      right: 68px;
+      width: var(--calc-col-width);
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Rows placed below the last == Balance node (excluded from that balance) */
+    .ledger-row.is-after-balance {
+      opacity: 0.72;
+    }
+    .ledger-row.is-after-balance .node-box {
+      border-style: dashed;
+    }
+    .ledger-row.is-after-balance:hover,
+    .ledger-row.is-after-balance:focus-within {
+      opacity: 0.96;
+    }
+
+    /* 7a. Dedicated Drag Handle */
+    .drag-handle {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-faint);
+      width: 28px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      padding: 0;
+      opacity: 0.6;
+      transition: opacity 130ms ease, background-color 130ms ease, color 130ms ease;
+    }
+
+    .ledger-row:hover .drag-handle,
+    .drag-handle:is(:hover, :focus-visible),
+    .drag-handle[aria-pressed="true"] {
+      opacity: 1;
+      color: var(--text-main);
+      background-color: rgba(128, 128, 128, 0.12);
+    }
+
+    .drag-handle:focus-visible {
+      outline: none; /* Row itself shows the outer focus ring */
+    }
+
+    .drag-handle[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .drag-handle svg {
+      width: 15px;
+      height: 15px;
+      pointer-events: none;
+    }
+
+    /* Keyboard reorder instruction pill */
+    .kb-hint {
+      display: none;
+      position: absolute;
+      left: 36px;
+      top: -22px;
+      background-color: var(--text-main);
+      color: var(--bg-sheet);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 45;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .ledger-row:has(.drag-handle:focus-visible) .kb-hint,
+    .ledger-row.is-kb-grabbed .kb-hint {
+      display: block;
+    }
+
+    /* 7b. Concept / Label Input (Left of Calculation Column) */
+    .concept-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 0;
+      gap: 6px;
+    }
+
+    .concept-input {
+      appearance: none;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-label);
+      font-family: var(--font-calc);
+      font-size: 1.02rem;
+      font-weight: 500;
+      text-align: right;
+      padding: 6px 10px;
+      border-radius: 9px;
+      transition: border-color 130ms ease, background-color 130ms ease, color 130ms ease;
+      text-overflow: ellipsis;
+    }
+
+    .concept-input::placeholder {
+      color: var(--text-faint);
+      opacity: 0.65;
+    }
+
+    /* Keep empty subtotal placeholder super quiet until hovered/focused */
+    .ledger-row[data-type="subtotal"] .concept-input::placeholder {
+      opacity: 0;
+      transition: opacity 130ms ease;
+    }
+    .ledger-row[data-type="subtotal"]:is(:hover, :focus-within) .concept-input::placeholder {
+      opacity: 0.6;
+    }
+
+    .ledger-row[data-type="balance"] .concept-input {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .concept-input:hover {
+      border-color: var(--border-outer);
+      background-color: rgba(128, 128, 128, 0.045);
+    }
+
+    .concept-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--bg-node);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+    }
+
+    /* 7c. The Node CardWrapper + Arithmetic Tally Rules */
+    .node-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .tally-rule {
+      display: none;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .ledger-row[data-type="subtotal"] .tally-rule {
+      display: block;
+      height: 2px;
+      background-color: var(--rule-line);
+      border-radius: 2px;
+      margin-bottom: 5px;
+    }
+
+    .ledger-row[data-type="balance"] .tally-rule {
+      display: block;
+      height: 6px;
+      border-top: 2px solid var(--rule-line);
+      border-bottom: 2px solid var(--rule-line);
+      margin-bottom: 6px;
+    }
+
+    .node-box {
+      position: relative;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      align-items: center;
+      min-height: 40px;
+      padding: 3px 14px 3px 8px;
+      border-radius: 12px;
+      background-color: var(--bg-node);
+      border: 1.5px solid var(--border-node);
+      box-shadow: var(--shadow-node);
+      font-family: var(--font-calc);
+      font-variant-numeric: tabular-nums;
+      transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .ledger-row[data-type="income"] .node-box {
+      border-color: var(--green-border);
+    }
+    .ledger-row[data-type="expense"] .node-box {
+      border-color: var(--red-border);
+    }
+    .ledger-row[data-type="neutral"] .node-box {
+      border-color: var(--neutral-border);
+      border-style: dashed;
+    }
+
+    .ledger-row:is([data-type="income"], [data-type="expense"], [data-type="neutral"]) .node-box:focus-within {
+      border-color: var(--accent);
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Subtotal Node Styling */
+    .ledger-row[data-type="subtotal"] {
+      margin-top: 5px;
+      margin-bottom: 4px;
+    }
+
+    .ledger-row[data-type="subtotal"] .node-box {
+      background-color: var(--bg-subtotal);
+      border-color: var(--green-border);
+    }
+
+    .ledger-row[data-type="subtotal"][data-negative="true"] .node-box {
+      background-color: var(--bg-subtotal-neg);
+      border-color: var(--red-border);
+    }
+
+    /* Balance Node Styling */
+    .ledger-row[data-type="balance"] {
+      margin-top: 8px;
+      margin-bottom: 6px;
+    }
+
+    .ledger-row[data-type="balance"] .node-box {
+      background-color: var(--bg-balance);
+      border: 2px solid var(--green-border);
+      min-height: 44px;
+      padding-right: 13.5px; /* Compensate 0.5px thicker border so right digit edge stays 100% aligned */
+    }
+
+    .ledger-row[data-type="balance"][data-negative="true"] .node-box {
+      background-color: var(--bg-balance-neg);
+      border-color: var(--red-border);
+    }
+
+    /* ==========================================================================
+       7d. OPTIONAL "MODO CUADERNO" (Borderless Scanned Notebook Aesthetic)
+       ========================================================================== */
+    .app-frame[data-style="notebook"] .ledger-list {
+      gap: 2px;
+    }
+
+    .app-frame[data-style="notebook"] .node-box {
+      background-color: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      border-radius: 8px;
+      min-height: 36px;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    .app-frame[data-style="notebook"] .ledger-row[data-type="balance"] .node-box {
+      border-width: 1.5px;
+      padding-right: 14px;
+      background-color: var(--bg-balance);
+    }
+
+    .app-frame[data-style="notebook"] .ledger-row[data-type="balance"][data-negative="true"] .node-box {
+      background-color: var(--bg-balance-neg);
+    }
+
+    .app-frame[data-style="notebook"] .ledger-row:is([data-type="income"], [data-type="expense"], [data-type="neutral"]) .node-box:focus-within {
+      background-color: var(--bg-node);
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       7e. OPERATOR BADGE & ALIGNED AMOUNT COLUMN
+       ========================================================================== */
+    .op-btn,
+    .op-static {
+      width: 30px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-calc);
+      font-weight: 700;
+      font-size: 1.04rem;
+      line-height: 1;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .op-btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      transition: background-color 130ms ease, scale 120ms ease;
+    }
+
+    .op-btn:active {
+      scale: 0.92;
+    }
+
+    .ledger-row[data-type="income"] .op-btn {
+      background-color: var(--green-soft);
+      color: var(--green-ink);
+    }
+    .ledger-row[data-type="income"] .op-btn:hover {
+      background-color: rgba(22, 124, 60, 0.22);
+    }
+
+    .ledger-row[data-type="expense"] .op-btn {
+      background-color: var(--red-soft);
+      color: var(--red-ink);
+    }
+    .ledger-row[data-type="expense"] .op-btn:hover {
+      background-color: rgba(190, 18, 60, 0.20);
+    }
+
+    .ledger-row[data-type="neutral"] .op-btn {
+      background-color: var(--neutral-soft);
+      color: var(--neutral-ink);
+    }
+    .ledger-row[data-type="neutral"] .op-btn:hover {
+      background-color: rgba(100, 116, 139, 0.24);
+    }
+
+    .app-frame[data-style="notebook"] .op-btn {
+      background-color: transparent;
+      font-size: 1.15rem;
+    }
+    .app-frame[data-style="notebook"] .op-btn:hover {
+      background-color: rgba(128, 128, 128, 0.14);
+    }
+
+    .op-static {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .ledger-row[data-type="balance"] .op-static {
+      font-size: 0.88rem;
+      letter-spacing: -0.06em;
+      color: var(--text-main);
+    }
+
+    /* Amount Cell: Number Stage + Dedicated € Column (Zero Layout Shift, € always visible!) */
+    .amount-cell {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      min-width: 0;
+      height: 34px;
+      padding-left: 4px;
+    }
+
+    .amount-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .amount-display {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      max-width: 100%;
+      overflow: hidden;
+      font-size: 1.12rem;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .ledger-row[data-type="income"] .amount-display,
+    .ledger-row[data-type="income"] .amt-cur {
+      color: var(--green-ink);
+    }
+
+    .ledger-row[data-type="expense"] .amount-display,
+    .ledger-row[data-type="expense"] .amt-cur {
+      color: var(--red-ink);
+    }
+
+    .ledger-row[data-type="neutral"] .amount-display,
+    .ledger-row[data-type="neutral"] .amt-cur {
+      color: var(--neutral-ink);
+    }
+
+    .ledger-row:is([data-type="subtotal"], [data-type="balance"]) .amount-display,
+    .ledger-row:is([data-type="subtotal"], [data-type="balance"]) .amt-cur {
+      color: var(--green-ink);
+      pointer-events: auto;
+    }
+
+    .ledger-row:is([data-type="subtotal"], [data-type="balance"])[data-negative="true"] .amount-display,
+    .ledger-row:is([data-type="subtotal"], [data-type="balance"])[data-negative="true"] .amt-cur {
+      color: var(--red-ink);
+    }
+
+    /* Keep identical font-size on Balance so integer & decimal digits align to the sub-pixel! */
+    .ledger-row[data-type="balance"] .amount-display,
+    .ledger-row[data-type="balance"] .amt-cur {
+      font-weight: 800;
+    }
+
+    /* Exact decimal alignment matching the scanned notebook:
+       321 aligns under 852 of 5852,11, while € aligns in a straight column! */
+    .amt-sign {
+      margin-right: 3px;
+    }
+
+    .amt-int {
+      text-align: right;
+    }
+
+    .amt-dec.is-zero {
+      visibility: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .amt-cur {
+      align-self: center;
+      margin-left: 6px;
+      font-size: 1.12rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.92;
+      flex-shrink: 0;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Partial block delta floating micro-badge (never overlaps numbers or tally rules!) */
+    .delta-pill {
+      position: absolute;
+      right: 8px;
+      bottom: calc(100% + 3px);
+      z-index: 10;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border-node-strong);
+      padding: 1px 7px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 130ms ease;
+      white-space: nowrap;
+    }
+
+    .ledger-row:is([data-type="subtotal"], [data-type="balance"]):is(:hover, :focus-within) .delta-pill {
+      opacity: 1;
+    }
+
+    /* Inline Amount Editor Input */
+    .amount-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      appearance: none;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--text-main);
+      font-family: var(--font-calc);
+      font-size: 1.12rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      padding: 0 2px;
+      cursor: text;
+    }
+
+    .amount-input:not(:focus)::placeholder {
+      color: transparent;
+    }
+
+    .amount-input:focus::placeholder {
+      color: var(--text-faint);
+      opacity: 0.6;
+    }
+
+    .amount-input::selection {
+      background-color: rgba(37, 99, 235, 0.22);
+    }
+
+    .amount-input:focus {
+      outline: none;
+      background-color: var(--bg-node);
+      color: var(--text-main);
+    }
+
+    .amount-stage:has(.amount-input:focus) .amount-display {
+      opacity: 0;
+    }
+
+    /* Pulse feedback when a Subtotal or Balance changes value */
+    @keyframes total-pulse {
+      0% { filter: brightness(1); }
+      35% { scale: 1.03; }
+      100% { scale: 1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .node-box.did-change {
+        animation: total-pulse 260ms ease-out;
+      }
+    }
+
+    /* 7f. Row Quick Actions (Duplicate / Delete — accessible on hover, focus & touch) */
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 130ms ease;
+    }
+
+    .ledger-row:hover .row-actions,
+    .ledger-row:focus-within .row-actions {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .row-actions {
+        opacity: 1;
+      }
+    }
+
+    .row-action-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-faint);
+      width: 27px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 120ms ease, color 120ms ease, scale 120ms ease;
+    }
+
+    .row-action-btn:hover {
+      background-color: rgba(128, 128, 128, 0.14);
+      color: var(--text-main);
+    }
+
+    .row-action-btn.delete-btn:hover {
+      background-color: var(--red-soft);
+      color: var(--red-ink);
+    }
+
+    .row-action-btn:active {
+      scale: 0.92;
+    }
+
+    .row-action-btn svg {
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    /* Empty state when all rows deleted */
+    .empty-state {
+      width: min(500px, 100%);
+      text-align: center;
+      padding: 44px 24px;
+      border: 1.5px dashed var(--border-node-strong);
+      border-radius: 16px;
+      color: var(--text-muted);
+      background-color: rgba(128, 128, 128, 0.03);
+      margin-top: 16px;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .empty-state span {
+      font-size: 0.83rem;
+    }
+
+    /* Floating ghost chip while dragging a new node from the left toolbox */
+    .palette-drag-ghost {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 100;
+      pointer-events: none;
+      background-color: var(--bg-node);
+      color: var(--text-main);
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: var(--font-calc);
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lifted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    /* Undo Toast Banner (in-memory recovery for deleted rows) */
+    .toast-bar {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 80;
+      background-color: var(--text-main);
+      color: var(--bg-sheet);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lifted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: opacity 160ms ease, translate 160ms ease;
+    }
+
+    .toast-bar[data-tone="error"] {
+      background-color: var(--red-ink);
+      color: #ffffff;
+    }
+
+    /* OS File Drag-Over Dropzone Highlight for JSON Import */
+    .app-frame.is-file-dragover {
+      outline: 2.5px dashed var(--accent);
+      outline-offset: -6px;
+    }
+
+    .toast-bar[hidden] {
+      display: none;
+    }
+
+    .toast-undo-btn {
+      appearance: none;
+      border: 0;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE DESIGN (Mobile & Tablet)
+       ========================================================================== */
+    @media (max-width: 980px) {
+      .notebook-stage {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .doc-tabs-rail {
+        order: -1;
+        position: static;
+        flex: none;
+        width: 100%;
+        flex-direction: row;
+        align-items: stretch;
+        margin: 0 0 -1.5px 0;
+        padding: 0 14px;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .doc-tabs-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .doc-tabs-list {
+        flex-direction: row;
+        align-items: stretch;
+        width: auto;
+        gap: 6px;
+      }
+
+      .doc-tab-item,
+      .doc-tab-item[data-active="true"],
+      .doc-tab-item[data-active="false"]:hover {
+        width: auto;
+        min-width: 104px;
+        max-width: 170px;
+        min-height: 36px;
+        border-radius: 11px 11px 0 0;
+        border: 1.5px solid var(--tab-border);
+        border-bottom: 1.5px solid var(--border-outer);
+        box-shadow: inset 0 -5px 6px -4px rgba(0, 0, 0, 0.16);
+      }
+
+      .doc-tab-item[data-active="true"] {
+        border-bottom-color: var(--tab-bg);
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+      }
+
+      .doc-tab-btn {
+        border-radius: 10px 10px 0 0;
+        min-height: 34px;
+        padding: 6px 26px 6px 11px;
+      }
+
+      .doc-tab-add,
+      .doc-tab-add:hover {
+        width: auto;
+        min-height: 36px;
+        border-radius: 11px 11px 0 0;
+        border: 1.5px dashed var(--border-node-strong);
+        border-bottom: 1.5px solid var(--border-outer);
+        padding: 6px 12px;
+        flex-shrink: 0;
+      }
+
+      .app-frame::after {
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: auto;
+        width: auto;
+        height: 4px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 0;
+      }
+
+      .doc-tabs-rail {
+        padding: 8px 10px 0;
+        background-color: var(--bg-app);
+      }
+
+      .app-frame {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      .toolbox {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-outer);
+        padding: 8px 10px;
+        position: sticky;
+        top: 0;
+        z-index: 65;
+      }
+
+      /* Single-row mobile action bar */
+      .toolbox-sticky {
+        position: relative;
+        top: auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .brand-header,
+      .toolbox-hint,
+      .shortcuts-note,
+      .toolbox-divider {
+        display: none;
+      }
+
+      .palette-list {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .palette-node {
+        flex: 1 1 0;
+        max-width: 58px;
+        min-width: 36px;
+        height: 38px;
+        padding: 0;
+        border-radius: 10px;
+        justify-content: center;
+      }
+
+      .palette-node-label {
+        gap: 0;
+        justify-content: center;
+      }
+
+      .palette-text,
+      .palette-grip {
+        display: none;
+      }
+
+      .palette-node .palette-sym {
+        background-color: transparent !important;
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        font-size: 1.08rem;
+        font-weight: 800;
+      }
+
+      .palette-node[data-node-type="balance"] .palette-sym {
+        font-size: 0.95rem;
+      }
+
+      .mobile-actions-cluster {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      /* Dropdown menu panel anchored to the ⋯ menu button */
+      .toolbox-footer-controls {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        width: min(268px, calc(100vw - 20px));
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 14px;
+        background-color: var(--bg-node);
+        border: 1.5px solid var(--border-node-strong);
+        border-radius: 15px;
+        box-shadow: var(--shadow-lifted);
+        z-index: 95;
+        transform-origin: top right;
+      }
+
+      .toolbox-footer-controls[data-open="true"] {
+        display: flex;
+        animation: mobile-menu-in 140ms ease-out both;
+      }
+
+      @keyframes mobile-menu-in {
+        from {
+          opacity: 0;
+          scale: 0.95;
+        }
+      }
+
+      .toolbox-footer-controls .mobile-hide-in-menu {
+        display: none;
+      }
+
+      :root {
+        --calc-col-width: 204px;
+      }
+
+      .ledger-row {
+        grid-template-columns: 24px minmax(0, 1fr) var(--calc-col-width) 30px;
+        gap: 6px;
+      }
+
+      .ledger-row.is-first-after-balance::before {
+        right: 36px;
+      }
+
+      .dup-btn {
+        display: none;
+      }
+
+      .amount-display,
+      .amount-input,
+      .amt-cur {
+        font-size: 0.96rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .canvas-area {
+        padding: 14px 8px 48px;
+      }
+
+      :root {
+        --calc-col-width: 158px;
+      }
+
+      .ledger-row {
+        grid-template-columns: 22px minmax(0, 1fr) var(--calc-col-width) 26px;
+        gap: 4px;
+        padding: 2px;
+      }
+
+      .ledger-row.is-first-after-balance::before {
+        right: 30px;
+      }
+
+      .node-box {
+        grid-template-columns: 24px minmax(0, 1fr);
+        padding: 3px 9px 3px 5px;
+      }
+
+      .ledger-row[data-type="balance"] .node-box {
+        padding-right: 8.5px;
+      }
+
+      .op-btn,
+      .op-static {
+        width: 22px;
+        height: 22px;
+        font-size: 0.86rem;
+      }
+
+      .amount-display,
+      .amount-input,
+      .amt-cur {
+        font-size: 0.88rem;
+      }
+
+      .amt-cur {
+        margin-left: 4px;
+      }
+
+      .concept-input {
+        font-size: 0.86rem;
+        padding: 5px 4px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .toolbox {
+        padding: 7px 8px;
+      }
+      .palette-list,
+      .mobile-actions-cluster {
+        gap: 4px;
+      }
+      .palette-node {
+        min-width: 32px;
+        height: 35px;
+      }
+      .mobile-icon-btn {
+        width: 32px;
+        height: 35px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       9. PRINT STYLESHEET (Clean Ledger Output without Sidebar or Drag Controls)
+       ========================================================================== */
+    @media print {
+      :root {
+        color-scheme: light !important;
+        --bg-app: #ffffff !important;
+        --bg-sheet: #ffffff !important;
+        --bg-node: #ffffff !important;
+        --bg-subtotal: rgba(22, 124, 60, 0.05) !important;
+        --bg-subtotal-neg: rgba(190, 18, 60, 0.05) !important;
+        --bg-balance: rgba(22, 124, 60, 0.09) !important;
+        --bg-balance-neg: rgba(190, 18, 60, 0.09) !important;
+        --text-main: #111827 !important;
+        --text-label: #1f2937 !important;
+        --text-muted: #4b5563 !important;
+        --border-outer: #d1d5db !important;
+        --border-node: #cbd5e1 !important;
+        --rule-line: #1f2937 !important;
+        --green-ink: #166534 !important;
+        --green-soft: rgba(22, 101, 52, 0.10) !important;
+        --green-border: rgba(22, 101, 52, 0.35) !important;
+        --red-ink: #9f1239 !important;
+        --red-soft: rgba(159, 18, 57, 0.10) !important;
+        --red-border: rgba(159, 18, 57, 0.35) !important;
+        --neutral-ink: #64748b !important;
+        --neutral-soft: rgba(100, 116, 139, 0.10) !important;
+        --neutral-border: rgba(100, 116, 139, 0.35) !important;
+        --calc-col-width: 240px !important;
+      }
+
+      html,
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+
+      .toolbox,
+      .doc-tabs-rail,
+      .app-frame::after,
+      .drag-handle,
+      .kb-hint,
+      .row-actions,
+      .delta-pill,
+      .toast-bar,
+      .palette-drag-ghost,
+      .empty-state {
+        display: none !important;
+      }
+
+      .notebook-stage,
+      .app-frame {
+        display: block !important;
+        width: 100% !important;
+        min-height: auto !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+
+      .canvas-area {
+        background: #ffffff !important;
+        background-image: none !important;
+        padding: 8px 0 !important;
+      }
+
+      .ledger-row {
+        grid-template-columns: minmax(0, 1fr) var(--calc-col-width) !important;
+        gap: 12px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .ledger-row:last-child {
+        margin-bottom: 0 !important;
+      }
+
+      .ledger-row.is-first-after-balance::before {
+        right: 4px !important;
+      }
+
+      .node-box,
+      .tally-rule,
+      .op-btn {
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* Use border-top so subtotal rule prints even when background graphics are off */
+      .ledger-row[data-type="subtotal"] .tally-rule {
+        height: 0 !important;
+        background: transparent !important;
+        border-top: 2px solid var(--rule-line) !important;
+      }
+
+      .concept-input::placeholder,
+      .sheet-title-input::placeholder,
+      .amount-input::placeholder {
+        color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="notebook-stage">
+    <div class="app-frame" id="app-frame" data-style="notebook">
+    <!-- LEFT SIDEBAR: Draggable & Clickable Node Types -->
+    <aside class="toolbox" aria-label="Paleta de nodos contables">
+      <div class="toolbox-sticky">
+        <div class="brand-header">
+          <h1 class="brand-title">
+            <span class="brand-dot" aria-hidden="true"></span>
+            Spender
+          </h1>
+        </div>
+        <p class="toolbox-hint">Arrastra un nodo al cálculo o haz clic para añadirlo. Reordena cualquier fila libremente.</p>
+
+        <div class="palette-list" role="group" aria-label="Añadir nodo al cálculo">
+          <button type="button" class="palette-node" data-node-type="income" aria-label="Añadir Ingreso" title="Añadir Ingreso (Atajo: tecla +) · O arrastra a una posición">
+            <span class="palette-node-label">
+              <span class="palette-sym" aria-hidden="true">+</span>
+              <span class="palette-text">Ingreso</span>
+            </span>
+            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+          </button>
+
+          <button type="button" class="palette-node" data-node-type="expense" aria-label="Añadir Gasto" title="Añadir Gasto (Atajo: tecla -) · O arrastra a una posición">
+            <span class="palette-node-label">
+              <span class="palette-sym" aria-hidden="true">−</span>
+              <span class="palette-text">Gasto</span>
+            </span>
+            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+          </button>
+
+          <button type="button" class="palette-node" data-node-type="neutral" aria-label="Añadir Neutro (0)" title="Añadir nodo Neutro que no altera el cálculo (Atajo: tecla 0) · O arrastra a una posición">
+            <span class="palette-node-label">
+              <span class="palette-sym" aria-hidden="true">0</span>
+              <span class="palette-text">Neutro</span>
+            </span>
+            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+          </button>
+
+          <button type="button" class="palette-node" data-node-type="subtotal" aria-label="Añadir Subtotal" title="Añadir Subtotal (Atajo: tecla =) · O arrastra a una posición">
+            <span class="palette-node-label">
+              <span class="palette-sym" aria-hidden="true">=</span>
+              <span class="palette-text">Subtotal</span>
+            </span>
+            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+          </button>
+
+          <button type="button" class="palette-node" data-node-type="balance" aria-label="Añadir Balance" title="Clic para añadir Balance o arrastra a una posición">
+            <span class="palette-node-label">
+              <span class="palette-sym" aria-hidden="true">==</span>
+              <span class="palette-text">Balance</span>
+            </span>
+            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+          </button>
+        </div>
+
+        <!-- Mobile single-row quick icon actions & dropdown trigger -->
+        <div class="mobile-actions-cluster">
+          <span class="mobile-bar-sep" aria-hidden="true"></span>
+          <button type="button" class="mobile-icon-btn" id="mobile-undo-btn" disabled aria-label="Deshacer" title="Deshacer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 8h7a4 4 0 1 1 0 8H8"/>
+              <path d="M8 5L5 8l3 3"/>
+            </svg>
+          </button>
+          <button type="button" class="mobile-icon-btn" id="mobile-redo-btn" disabled aria-label="Rehacer" title="Rehacer">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 8H8a4 4 0 1 0 0 8h4"/>
+              <path d="M12 5l3 3-3 3"/>
+            </svg>
+          </button>
+          <button type="button" class="mobile-icon-btn" id="mobile-menu-btn" aria-label="Más opciones y acciones" aria-haspopup="true" aria-expanded="false" aria-controls="toolbox-footer-controls" title="Aspecto y acciones">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <circle cx="4.5" cy="10" r="1.3" fill="currentColor" stroke="none"/>
+              <circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/>
+              <circle cx="15.5" cy="10" r="1.3" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="toolbox-divider" aria-hidden="true"></div>
+
+        <div class="toolbox-footer-controls" id="toolbox-footer-controls">
+          <div class="control-group">
+            <span class="control-label">Aspecto</span>
+            <div class="segmented-row" role="group" aria-label="Estilo visual del cálculo">
+              <button type="button" class="seg-btn" id="style-nodes-btn" aria-pressed="false">Nodos</button>
+              <button type="button" class="seg-btn" id="style-notebook-btn" aria-pressed="true">Cuaderno</button>
+            </div>
+            <div class="segmented-row" role="group" aria-label="Tema de color">
+              <button type="button" class="seg-btn" id="theme-paper-btn" aria-pressed="true">Papel</button>
+              <button type="button" class="seg-btn" id="theme-dark-btn" aria-pressed="false">Oscuro</button>
+            </div>
+          </div>
+
+          <div class="toolbox-divider" aria-hidden="true"></div>
+
+          <div class="control-group">
+            <span class="control-label">Acciones</span>
+            <div class="utility-grid">
+              <button type="button" class="util-btn mobile-hide-in-menu" id="undo-btn" disabled title="Deshacer (Ctrl/Cmd + Z)">↶ Deshacer</button>
+              <button type="button" class="util-btn mobile-hide-in-menu" id="redo-btn" disabled title="Rehacer (Ctrl/Cmd + Shift + Z)">↷ Rehacer</button>
+              <button type="button" class="util-btn" id="reset-example-btn" title="Cargar el cálculo de ejemplo escaneado">Ejemplo</button>
+              <button type="button" class="util-btn" id="clear-btn" title="Empezar un cálculo limpio">Nuevo</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Datos JSON</span>
+            <div class="utility-grid">
+              <button type="button" class="util-btn" id="export-json-btn" title="Descargar el cálculo actual como archivo .json">↓ Exportar</button>
+              <button type="button" class="util-btn" id="import-json-btn" title="Cargar un cálculo desde un archivo .json (o arrástralo a la ventana)">↑ Importar</button>
+            </div>
+            <input type="file" id="import-json-input" accept=".json,application/json" hidden>
+          </div>
+        </div>
+
+        <p class="shortcuts-note">
+          Atajos: <kbd>+</kbd> ingreso · <kbd>−</kbd> gasto · <kbd>0</kbd> neutro · <kbd>=</kbd> subtotal · <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> mover · <kbd>Intro</kbd> confirmar.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN DOTTED SHEET: Vertical Arithmetic Node Ledger -->
+    <main class="canvas-area" id="canvas-area">
+      <div class="sheet-header">
+        <input
+          type="text"
+          class="sheet-title-input"
+          id="sheet-title"
+          value=""
+          aria-label="Título de la hoja de cálculo"
+          placeholder="Título del cálculo…"
+        >
+        <div class="sheet-stats" id="sheet-stats" aria-live="off"></div>
+      </div>
+
+      <ul class="ledger-list" id="ledger-list" aria-label="Filas del cálculo"></ul>
+
+      <div class="empty-state" id="empty-state">
+        <p>La hoja está vacía</p>
+        <span>Arrastra un nodo aquí, haz clic a la izquierda o pulsa <strong>+</strong>, <strong>−</strong>, <strong>0</strong> o <strong>=</strong>.</span>
+      </div>
+    </main>
+    </div>
+
+    <!-- RIGHT SEPARATOR TABS: Multi-Document Pastel Bookmarks -->
+    <nav class="doc-tabs-rail" id="doc-tabs-rail" aria-label="Separadores de documentos">
+      <div class="doc-tabs-list" id="doc-tabs-list" role="tablist" aria-orientation="vertical" aria-label="Documentos"></div>
+      <button type="button" class="doc-tab-add" id="add-doc-tab-btn" title="Crear nuevo documento (nueva pestaña)">
+        <span aria-hidden="true">+</span>
+        <span>Nuevo doc</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Polite live region for screen reader reorder announcements -->
+  <p id="live-status" role="status" class="visually-hidden"></p>
+
+  <!-- Ephemeral in-memory undo toast -->
+  <div class="toast-bar" id="toast-bar" hidden>
+    <span id="toast-msg">Fila eliminada</span>
+    <button type="button" class="toast-undo-btn" id="toast-undo-btn">Deshacer</button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. INITIAL DATA (Exact Calculation from Scanned Notebook Image)
+         ======================================================================== */
+      const SCANNED_EXAMPLE = [
+        { type: 'income',   label: 'Ingresos',         cents: 549095 },
+        { type: 'income',   label: 'Saldo previo',     cents:  36116 },
+        { type: 'subtotal', label: '',                 cents:      0 }, // -> 5852,11 €
+        { type: 'expense',  label: 'Vane',             cents:  32100 },
+        { type: 'expense',  label: 'Ami',              cents:  37400 },
+        { type: 'expense',  label: 'Fabri',            cents:  32100 },
+        { type: 'subtotal', label: '',                 cents:      0 }, // -> 4836,11 €
+        { type: 'expense',  label: 'Super',            cents:  25000 },
+        { type: 'expense',  label: 'Navidad',          cents:  50000 },
+        { type: 'subtotal', label: '',                 cents:      0 }, // -> 4086,11 €
+        { type: 'expense',  label: 'Descubierto G',    cents:  64200 },
+        { type: 'expense',  label: 'Descubierto J',    cents:  48200 },
+        { type: 'subtotal', label: '',                 cents:      0 }, // -> 2962,11 €
+        { type: 'expense',  label: 'USD Amex AA',      cents:  83900 },
+        { type: 'expense',  label: 'USD Visa SJ',      cents:  27500 },
+        { type: 'subtotal', label: '',                 cents:      0 }, // -> 1848,11 €
+        { type: 'expense',  label: 'Adelanto Visa SG', cents:  77300 },
+        { type: 'subtotal', label: '',                 cents:      0 }, // -> 1075,11 €
+        { type: 'expense',  label: 'Parcial Visa SJ',  cents:  55000 },
+        { type: 'expense',  label: 'Parcial Amex SJ',  cents:  45000 },
+        { type: 'balance',  label: 'Balance',          cents:      0 }  // -> 75,11 €
+      ];
+
+      /* ========================================================================
+         2. DOM REFERENCES, STATE & LOCALSTORAGE PERSISTENCE
+         ======================================================================== */
+      const STORAGE_KEY = 'spender_state_v1';
+      const appFrame = document.getElementById('app-frame');
+      const canvasArea = document.getElementById('canvas-area');
+      const ledgerList = document.getElementById('ledger-list');
+      const emptyState = document.getElementById('empty-state');
+      const sheetStats = document.getElementById('sheet-stats');
+      const liveStatus = document.getElementById('live-status');
+      const undoBtn = document.getElementById('undo-btn');
+      const redoBtn = document.getElementById('redo-btn');
+      const mobileUndoBtn = document.getElementById('mobile-undo-btn');
+      const mobileRedoBtn = document.getElementById('mobile-redo-btn');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const toolboxFooterControls = document.getElementById('toolbox-footer-controls');
+      const resetExampleBtn = document.getElementById('reset-example-btn');
+      const clearBtn = document.getElementById('clear-btn');
+      const exportJsonBtn = document.getElementById('export-json-btn');
+      const importJsonBtn = document.getElementById('import-json-btn');
+      const importJsonInput = document.getElementById('import-json-input');
+      const sheetTitleInput = document.getElementById('sheet-title');
+      const docTabsList = document.getElementById('doc-tabs-list');
+      const addDocTabBtn = document.getElementById('add-doc-tab-btn');
+      const styleNodesBtn = document.getElementById('style-nodes-btn');
+      const styleNotebookBtn = document.getElementById('style-notebook-btn');
+      const themePaperBtn = document.getElementById('theme-paper-btn');
+      const themeDarkBtn = document.getElementById('theme-dark-btn');
+      const toastBar = document.getElementById('toast-bar');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastUndoBtn = document.getElementById('toast-undo-btn');
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+
+      const supportsMoveBefore = Object.hasOwn(Element.prototype, 'moveBefore');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      const PASTEL_TAB_BGS = [
+        '#cfe7fb', // 0: Cielo
+        '#cbf0d9', // 1: Menta
+        '#fde0c4', // 2: Melocotón
+        '#e0d4fc', // 3: Lavanda
+        '#fbd2de', // 4: Rosa
+        '#fdf0b8', // 5: Vainilla
+        '#c6eef0', // 6: Agua
+        '#f5d3f0'  // 7: Malva
+      ];
+
+      let nextId = 1;
+      let nextDocSeq = 1;
+      const rowDataMap = new Map(); // id -> { id, type, label, cents, computedCents }
+      const undoStack = [];
+      const redoStack = [];
+      const MAX_HISTORY = 60;
+      let documents = []; // [{ id, title, colorIndex, rows, undoStack, redoStack }]
+      let activeDocId = null;
+      let toastTimer = null;
+      let pendingToastUndoFn = null;
+      let liveAnnounceTimer = null;
+      let isHydrating = true;
+
+      const isEntryType = (type) => type === 'income' || type === 'expense' || type === 'neutral';
+
+      function getActiveDoc() {
+        return documents.find((d) => d.id === activeDocId) || documents[0] || null;
+      }
+
+      function getDocDisplayName(doc, idx) {
+        const trimmed = (doc?.title || '').trim();
+        return trimmed || `Doc ${idx + 1}`;
+      }
+
+      function pickNextPastelColor() {
+        const used = new Set(documents.map((d) => d.colorIndex));
+        for (let c = 0; c < PASTEL_TAB_BGS.length; c++) {
+          if (!used.has(c)) return c;
+        }
+        const lastColor = documents.at(-1)?.colorIndex ?? -1;
+        return (lastColor + 1) % PASTEL_TAB_BGS.length;
+      }
+
+      function syncActiveDocFromLiveDOM() {
+        const activeDoc = getActiveDoc();
+        if (!activeDoc) return;
+        activeDoc.title = sheetTitleInput.value;
+        activeDoc.rows = getOrderedIds().map((id) => {
+          const d = rowDataMap.get(id);
+          return { id: d.id, type: d.type, label: d.label, cents: d.cents };
+        });
+        activeDoc.undoStack = [...undoStack];
+        activeDoc.redoStack = [...redoStack];
+      }
+
+      function updateActiveFrameAccent() {
+        const activeDoc = getActiveDoc();
+        const colorIdx = activeDoc ? ((activeDoc.colorIndex ?? 0) % PASTEL_TAB_BGS.length) : 0;
+        appFrame.style.setProperty('--active-tab-bg', PASTEL_TAB_BGS[colorIdx]);
+      }
+
+      function saveStateToStorage() {
+        if (isHydrating) return;
+        syncActiveDocFromLiveDOM();
+        try {
+          const activeDoc = getActiveDoc();
+          const payload = {
+            version: 2,
+            style: appFrame.dataset.style === 'nodes' ? 'nodes' : 'notebook',
+            theme: currentRenderedTheme(),
+            activeDocId: activeDoc ? activeDoc.id : null,
+            title: activeDoc ? activeDoc.title : '',
+            rows: activeDoc
+              ? activeDoc.rows.map((r) => ({ type: r.type, label: r.label, cents: r.cents }))
+              : [],
+            docs: documents.map((doc) => ({
+              id: doc.id,
+              title: doc.title,
+              colorIndex: doc.colorIndex,
+              rows: doc.rows.map((r) => ({
+                type: r.type,
+                label: r.label,
+                cents: r.cents
+              }))
+            }))
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+          // Gracefully ignore storage quota or privacy restrictions
+        }
+      }
+
+      /* ========================================================================
+         3. CURRENCY FORMATTING & SMART SPANISH DECIMAL PARSING
+         ======================================================================== */
+      function splitCentsParts(cents, includeNegativeSign = false) {
+        const isNeg = cents < 0;
+        const abs = Math.abs(Math.round(cents));
+        const euros = Math.floor(abs / 100);
+        const rem = abs % 100;
+        const intStr = String(euros);
+        const decStr = ',' + String(rem).padStart(2, '0');
+        return {
+          isNeg,
+          signStr: includeNegativeSign && isNeg ? '−' : '',
+          intStr,
+          decStr,
+          isZeroDec: rem === 0
+        };
+      }
+
+      function formatCentsPlain(cents, forceDecimals = false) {
+        const { isNeg, intStr, decStr, isZeroDec } = splitCentsParts(cents, true);
+        const num = (isZeroDec && !forceDecimals) ? intStr : (intStr + decStr);
+        return (isNeg ? '−' : '') + num + ' €';
+      }
+
+      function formatCentsForInput(cents) {
+        const abs = Math.abs(Math.round(cents));
+        if (abs === 0) return '';
+        const euros = Math.floor(abs / 100);
+        const rem = abs % 100;
+        return rem === 0 ? String(euros) : `${euros},${String(rem).padStart(2, '0')}`;
+      }
+
+      /**
+       * Parses Spanish/international decimal inputs and simple + - * / expressions:
+       * - "5490,95" -> 549095
+       * - "5.490,95" -> 549095
+       * - "5490.95" -> 549095
+       * - "250 + 50,25" -> 30025
+       * Also detects explicit leading '+' or '-' to allow quick type flipping.
+       */
+      function parseUserAmount(raw) {
+        if (typeof raw !== 'string') return { cents: 0, explicitSign: null, valid: false };
+        let cleaned = raw.replace(/[€$\s\u00A0]/g, '').replace(/−/g, '-');
+        if (!cleaned) return { cents: 0, explicitSign: null, valid: true };
+
+        let explicitSign = null;
+        if (cleaned.startsWith('+') && !/[+\-*/]/.test(cleaned.slice(1))) {
+          explicitSign = '+';
+          cleaned = cleaned.slice(1);
+        } else if (cleaned.startsWith('-') && !/[+\-*/]/.test(cleaned.slice(1))) {
+          explicitSign = '-';
+          cleaned = cleaned.slice(1);
+        }
+
+        const normalizeToken = (tok) => {
+          let s = tok.trim();
+          if (!s) return NaN;
+          const hasComma = s.includes(',');
+          const hasDot = s.includes('.');
+          if (hasComma && hasDot) {
+            if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+              // Spanish format: 5.490,95
+              s = s.replace(/\./g, '').replace(',', '.');
+            } else {
+              // US format: 5,490.95
+              s = s.replace(/,/g, '');
+            }
+          } else if (hasComma) {
+            const parts = s.split(',');
+            if (parts.length > 2) {
+              s = parts.slice(0, -1).join('') + '.' + parts.at(-1);
+            } else {
+              s = s.replace(',', '.');
+            }
+          } else if (hasDot) {
+            const parts = s.split('.');
+            if (parts.length > 2) {
+              // Multiple dots = thousands separators: 1.250.000
+              s = parts.join('');
+            }
+          }
+          const n = Number(s);
+          return Number.isFinite(n) ? n : NaN;
+        };
+
+        // Safe simple arithmetic evaluator (+, -, *, /) without eval()
+        const value = evaluateSimpleExpression(cleaned, normalizeToken);
+        if (!Number.isFinite(value)) {
+          return { cents: 0, explicitSign: null, valid: false };
+        }
+
+        if (value < 0 && explicitSign === null) {
+          explicitSign = '-';
+        }
+        return {
+          cents: Math.round(Math.abs(value) * 100),
+          explicitSign,
+          valid: true
+        };
+      }
+
+      function evaluateSimpleExpression(expr, parseNum) {
+        // Tokenize numbers and + - * /
+        const tokens = [];
+        let i = 0;
+        while (i < expr.length) {
+          const ch = expr[i];
+          if ('+-*/'.includes(ch)) {
+            if ((ch === '+' || ch === '-') && (tokens.length === 0 || typeof tokens.at(-1) === 'string')) {
+              // Unary sign attached to number
+              let numStr = ch;
+              i++;
+              while (i < expr.length && /[0-9.,]/.test(expr[i])) {
+                numStr += expr[i++];
+              }
+              const n = parseNum(numStr.slice(1));
+              if (Number.isNaN(n)) return NaN;
+              tokens.push(ch === '-' ? -n : n);
+              continue;
+            }
+            tokens.push(ch);
+            i++;
+          } else if (/[0-9.,]/.test(ch)) {
+            let numStr = '';
+            while (i < expr.length && /[0-9.,]/.test(expr[i])) {
+              numStr += expr[i++];
+            }
+            const n = parseNum(numStr);
+            if (Number.isNaN(n)) return NaN;
+            tokens.push(n);
+          } else {
+            return NaN;
+          }
+        }
+        if (tokens.length === 0 || typeof tokens.at(-1) === 'string') return NaN;
+
+        // Pass 1: * and /
+        const addQueue = [tokens[0]];
+        for (let j = 1; j < tokens.length; j += 2) {
+          const op = tokens[j];
+          const next = tokens[j + 1];
+          if (typeof next !== 'number') return NaN;
+          if (op === '*') {
+            addQueue[addQueue.length - 1] *= next;
+          } else if (op === '/') {
+            if (next === 0) return NaN;
+            addQueue[addQueue.length - 1] /= next;
+          } else {
+            addQueue.push(op, next);
+          }
+        }
+
+        // Pass 2: + and -
+        let acc = addQueue[0];
+        for (let j = 1; j < addQueue.length; j += 2) {
+          const op = addQueue[j];
+          const next = addQueue[j + 1];
+          acc = op === '+' ? acc + next : acc - next;
+        }
+        return acc;
+      }
+
+      /* ========================================================================
+         4. HISTORY SNAPSHOTS (In-Memory Undo / Redo)
+         ======================================================================== */
+      function getOrderedIds() {
+        return Array.from(ledgerList.children, (li) => Number(li.dataset.id));
+      }
+
+      function captureSnapshot() {
+        const rows = getOrderedIds().map((id) => {
+          const d = rowDataMap.get(id);
+          return { id: d.id, type: d.type, label: d.label, cents: d.cents };
+        });
+        return {
+          title: sheetTitleInput.value,
+          rows
+        };
+      }
+
+      function pushHistory(snapshotBefore) {
+        const snap = snapshotBefore ?? captureSnapshot();
+        undoStack.push(snap);
+        if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        redoStack.length = 0;
+        syncHistoryButtons();
+      }
+
+      function syncHistoryButtons() {
+        const noUndo = undoStack.length === 0;
+        const noRedo = redoStack.length === 0;
+        undoBtn.disabled = noUndo;
+        redoBtn.disabled = noRedo;
+        mobileUndoBtn.disabled = noUndo;
+        mobileRedoBtn.disabled = noRedo;
+      }
+
+      function applySnapshot(snapshot, statusMessage, { animate = true } = {}) {
+        hideToast();
+        const rows = Array.isArray(snapshot) ? snapshot : snapshot.rows;
+        if (!Array.isArray(snapshot) && typeof snapshot.title === 'string' && document.activeElement !== sheetTitleInput) {
+          sheetTitleInput.value = snapshot.title;
+        }
+
+        // Reuse existing DOM nodes where IDs still exist to preserve identity
+        const existingEls = new Map();
+        for (const li of Array.from(ledgerList.children)) {
+          existingEls.set(Number(li.dataset.id), li);
+        }
+
+        const oldRects = animate ? captureRowRects() : null;
+        rowDataMap.clear();
+        const nextNodes = [];
+
+        for (const item of rows) {
+          const itemId = typeof item.id === 'number' ? item.id : nextId++;
+          const data = { id: itemId, type: item.type, label: item.label, cents: item.cents, computedCents: 0 };
+          rowDataMap.set(data.id, data);
+          if (data.id >= nextId) nextId = data.id + 1;
+
+          let li = existingEls.get(data.id);
+          if (li) {
+            syncRowElementToData(li, data);
+            existingEls.delete(data.id);
+          } else {
+            li = createRowElement(data);
+          }
+          nextNodes.push(li);
+        }
+
+        for (const leftover of existingEls.values()) {
+          leftover.remove();
+        }
+
+        for (const li of nextNodes) {
+          moveNodeInContainer(ledgerList, li, null);
+        }
+
+        syncActiveTabLabel();
+        recalculateAll(animate);
+        if (animate && oldRects) animateFLIP(oldRects);
+        syncHistoryButtons();
+        if (statusMessage) announcePolite(statusMessage);
+      }
+
+      /* ========================================================================
+         4b. MULTI-DOCUMENT PASTEL SEPARATOR TABS
+         ======================================================================== */
+      function renderDocTabs() {
+        docTabsList.innerHTML = '';
+        const closable = documents.length > 1;
+
+        documents.forEach((doc, idx) => {
+          const isActive = doc.id === activeDocId;
+          const displayName = getDocDisplayName(doc, idx);
+          const colorIdx = ((doc.colorIndex ?? idx) % PASTEL_TAB_BGS.length + PASTEL_TAB_BGS.length) % PASTEL_TAB_BGS.length;
+
+          const item = document.createElement('div');
+          item.className = 'doc-tab-item';
+          item.dataset.docId = doc.id;
+          item.dataset.color = String(colorIdx);
+          item.dataset.active = String(isActive);
+          item.dataset.closable = String(closable);
+
+          const tabBtn = document.createElement('button');
+          tabBtn.type = 'button';
+          tabBtn.className = 'doc-tab-btn';
+          tabBtn.setAttribute('role', 'tab');
+          tabBtn.setAttribute('aria-selected', String(isActive));
+          tabBtn.tabIndex = isActive ? 0 : -1;
+          tabBtn.textContent = displayName;
+          tabBtn.title = `${displayName} · Doble clic para renombrar · Alt+Clic cambia color pastel`;
+
+          tabBtn.addEventListener('click', (e) => {
+            if (e.altKey) {
+              e.preventDefault();
+              doc.colorIndex = (colorIdx + 1) % PASTEL_TAB_BGS.length;
+              renderDocTabs();
+              updateActiveFrameAccent();
+              saveStateToStorage();
+              return;
+            }
+            switchToDocument(doc.id);
+          });
+
+          tabBtn.addEventListener('dblclick', () => {
+            switchToDocument(doc.id);
+            sheetTitleInput.focus();
+            sheetTitleInput.select();
+          });
+
+          tabBtn.addEventListener('keydown', (e) => {
+            const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
+            if (!keys.includes(e.key)) return;
+            e.preventDefault();
+            let targetIdx = idx;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+              targetIdx = (idx + 1) % documents.length;
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+              targetIdx = (idx - 1 + documents.length) % documents.length;
+            } else if (e.key === 'Home') {
+              targetIdx = 0;
+            } else if (e.key === 'End') {
+              targetIdx = documents.length - 1;
+            }
+            const nextDoc = documents[targetIdx];
+            if (nextDoc) {
+              switchToDocument(nextDoc.id);
+              const nextBtn = docTabsList.querySelector(`.doc-tab-item[data-doc-id="${nextDoc.id}"] .doc-tab-btn`);
+              if (nextBtn) nextBtn.focus();
+            }
+          });
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'doc-tab-close';
+          closeBtn.textContent = '×';
+          closeBtn.title = `Cerrar "${displayName}"`;
+          closeBtn.setAttribute('aria-label', `Cerrar documento ${displayName}`);
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeDocument(doc.id);
+          });
+
+          item.append(tabBtn, closeBtn);
+          docTabsList.append(item);
+        });
+
+        updateActiveFrameAccent();
+      }
+
+      function syncActiveTabLabel() {
+        const activeDoc = getActiveDoc();
+        if (!activeDoc) return;
+        activeDoc.title = sheetTitleInput.value;
+        const idx = documents.indexOf(activeDoc);
+        const displayName = getDocDisplayName(activeDoc, idx);
+        const item = docTabsList.querySelector(`.doc-tab-item[data-doc-id="${activeDoc.id}"]`);
+        if (!item) return;
+        const tabBtn = item.querySelector('.doc-tab-btn');
+        const closeBtn = item.querySelector('.doc-tab-close');
+        if (tabBtn) {
+          tabBtn.textContent = displayName;
+          tabBtn.title = `${displayName} · Doble clic para renombrar · Alt+Clic cambia color pastel`;
+        }
+        if (closeBtn) {
+          closeBtn.title = `Cerrar "${displayName}"`;
+          closeBtn.setAttribute('aria-label', `Cerrar documento ${displayName}`);
+        }
+      }
+
+      function switchToDocument(docId) {
+        if (docId === activeDocId) return;
+        const targetDoc = documents.find((d) => d.id === docId);
+        if (!targetDoc) return;
+
+        if (document.activeElement instanceof HTMLInputElement) {
+          document.activeElement.blur();
+        }
+        if (kbGrabState) cancelKeyboardGrab(false);
+
+        syncActiveDocFromLiveDOM();
+
+        activeDocId = targetDoc.id;
+        undoStack.length = 0;
+        redoStack.length = 0;
+        if (Array.isArray(targetDoc.undoStack)) undoStack.push(...targetDoc.undoStack);
+        if (Array.isArray(targetDoc.redoStack)) redoStack.push(...targetDoc.redoStack);
+
+        sheetTitleInput.value = targetDoc.title || '';
+        renderDocTabs();
+        applySnapshot({ title: targetDoc.title || '', rows: targetDoc.rows || [] }, '', { animate: false });
+        saveStateToStorage();
+
+        const idx = documents.indexOf(targetDoc);
+        announcePolite(`Documento activo: ${getDocDisplayName(targetDoc, idx)}`);
+      }
+
+      function addNewDocument({ title = '', rows = [], colorIndex = undefined, focusTitle = true } = {}) {
+        if (document.activeElement instanceof HTMLInputElement) {
+          document.activeElement.blur();
+        }
+        syncActiveDocFromLiveDOM();
+
+        const newDoc = {
+          id: `doc-${nextDocSeq++}`,
+          title,
+          colorIndex: typeof colorIndex === 'number' ? colorIndex : pickNextPastelColor(),
+          rows: rows.map((r) => ({
+            id: typeof r.id === 'number' ? r.id : nextId++,
+            type: r.type,
+            label: r.label,
+            cents: r.cents
+          })),
+          undoStack: [],
+          redoStack: []
+        };
+
+        documents.push(newDoc);
+        activeDocId = newDoc.id;
+        undoStack.length = 0;
+        redoStack.length = 0;
+
+        sheetTitleInput.value = newDoc.title;
+        renderDocTabs();
+        applySnapshot({ title: newDoc.title, rows: newDoc.rows }, '', { animate: false });
+        saveStateToStorage();
+
+        if (focusTitle) {
+          sheetTitleInput.focus();
+          sheetTitleInput.select();
+        }
+        const idx = documents.indexOf(newDoc);
+        announcePolite(`Nueva pestaña creada: ${getDocDisplayName(newDoc, idx)}`);
+        return newDoc;
+      }
+
+      function closeDocument(docId) {
+        if (documents.length <= 1) return;
+        if (document.activeElement instanceof HTMLInputElement) {
+          document.activeElement.blur();
+        }
+        syncActiveDocFromLiveDOM();
+
+        const idx = documents.findIndex((d) => d.id === docId);
+        if (idx === -1) return;
+
+        const closedDoc = documents[idx];
+        const closedLabel = getDocDisplayName(closedDoc, idx);
+        const wasActive = closedDoc.id === activeDocId;
+
+        documents.splice(idx, 1);
+
+        if (wasActive) {
+          const fallbackDoc = documents[Math.min(idx, documents.length - 1)];
+          activeDocId = fallbackDoc.id;
+          undoStack.length = 0;
+          redoStack.length = 0;
+          if (Array.isArray(fallbackDoc.undoStack)) undoStack.push(...fallbackDoc.undoStack);
+          if (Array.isArray(fallbackDoc.redoStack)) redoStack.push(...fallbackDoc.redoStack);
+          sheetTitleInput.value = fallbackDoc.title || '';
+          renderDocTabs();
+          applySnapshot({ title: fallbackDoc.title || '', rows: fallbackDoc.rows || [] }, '', { animate: false });
+        } else {
+          renderDocTabs();
+        }
+
+        saveStateToStorage();
+
+        showUndoToast(`Pestaña "${closedLabel}" cerrada`, () => {
+          syncActiveDocFromLiveDOM();
+          const insertAt = Math.min(idx, documents.length);
+          documents.splice(insertAt, 0, closedDoc);
+          activeDocId = closedDoc.id;
+          undoStack.length = 0;
+          redoStack.length = 0;
+          if (Array.isArray(closedDoc.undoStack)) undoStack.push(...closedDoc.undoStack);
+          if (Array.isArray(closedDoc.redoStack)) redoStack.push(...closedDoc.redoStack);
+          sheetTitleInput.value = closedDoc.title || '';
+          renderDocTabs();
+          applySnapshot({ title: closedDoc.title || '', rows: closedDoc.rows || [] }, `Pestaña ${closedLabel} restaurada`, { animate: false });
+          saveStateToStorage();
+        });
+      }
+
+      addDocTabBtn.addEventListener('click', () => {
+        addNewDocument({ title: '', rows: [], focusTitle: true });
+      });
+
+      function undo() {
+        if (undoStack.length === 0) return;
+        const current = captureSnapshot();
+        const prev = undoStack.pop();
+        redoStack.push(current);
+        applySnapshot(prev, 'Cambio deshecho');
+      }
+
+      function redo() {
+        if (redoStack.length === 0) return;
+        const current = captureSnapshot();
+        const next = redoStack.pop();
+        undoStack.push(current);
+        applySnapshot(next, 'Cambio rehecho');
+      }
+
+      /* ========================================================================
+         5. DOM NODE CREATION & SYNCHRONIZATION
+         ======================================================================== */
+      function typeNameEs(type) {
+        switch (type) {
+          case 'income': return 'Ingreso';
+          case 'expense': return 'Gasto';
+          case 'neutral': return 'Neutro';
+          case 'subtotal': return 'Subtotal';
+          case 'balance': return 'Balance';
+          default: return 'Nodo';
+        }
+      }
+
+      function placeholderForType(type) {
+        switch (type) {
+          case 'income': return 'Concepto ingreso…';
+          case 'expense': return 'Concepto gasto…';
+          case 'neutral': return 'Concepto neutro…';
+          case 'subtotal': return 'Subtotal…';
+          case 'balance': return 'Balance';
+          default: return 'Concepto…';
+        }
+      }
+
+      function operatorMetaForType(type) {
+        switch (type) {
+          case 'income':
+            return { symbol: '+', title: 'Ingreso (+). Clic para cambiar a Gasto (−)' };
+          case 'expense':
+            return { symbol: '−', title: 'Gasto (−). Clic para cambiar a Neutro (0)' };
+          case 'neutral':
+            return { symbol: '0', title: 'Neutro (0, no altera el cálculo). Clic para cambiar a Ingreso (+)' };
+          default:
+            return null;
+        }
+      }
+
+      function createRowElement(data) {
+        const li = document.createElement('li');
+        li.className = 'ledger-row';
+        li.dataset.id = String(data.id);
+        li.dataset.type = data.type;
+
+        // 1. Dedicated Drag Handle + Keyboard Grab-Move-Drop
+        const handle = document.createElement('button');
+        handle.type = 'button';
+        handle.className = 'drag-handle';
+        handle.setAttribute('aria-pressed', 'false');
+        handle.innerHTML = `
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/>
+            <circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/>
+            <circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/>
+          </svg>
+        `;
+
+        const kbHint = document.createElement('span');
+        kbHint.className = 'kb-hint';
+        kbHint.setAttribute('aria-hidden', 'true');
+        kbHint.textContent = 'Espacio para mover';
+
+        // 2. Concept Cell
+        const conceptCell = document.createElement('div');
+        conceptCell.className = 'concept-cell';
+
+        const conceptInput = document.createElement('input');
+        conceptInput.type = 'text';
+        conceptInput.className = 'concept-input';
+        conceptInput.value = data.label;
+        conceptInput.placeholder = placeholderForType(data.type);
+        conceptInput.setAttribute('aria-label', `Concepto (${typeNameEs(data.type)})`);
+
+        conceptCell.append(conceptInput);
+
+        // 3. Calculation Node Column (Tally Rule + Rounded Node Box)
+        const nodeCol = document.createElement('div');
+        nodeCol.className = 'node-col';
+
+        const tallyRule = document.createElement('div');
+        tallyRule.className = 'tally-rule';
+        tallyRule.setAttribute('aria-hidden', 'true');
+
+        const nodeBox = document.createElement('div');
+        nodeBox.className = 'node-box';
+
+        const amountCell = document.createElement('div');
+        amountCell.className = 'amount-cell';
+
+        const amountStage = document.createElement('div');
+        amountStage.className = 'amount-stage';
+
+        const amountDisplay = document.createElement('span');
+        amountDisplay.className = 'amount-display';
+        amountDisplay.innerHTML = `<span class="amt-sign"></span><span class="amt-int">0</span><span class="amt-dec is-zero" aria-hidden="true">,00</span>`;
+
+        const amtCur = document.createElement('span');
+        amtCur.className = 'amt-cur';
+        amtCur.textContent = '€';
+
+        amountStage.append(amountDisplay);
+
+        if (isEntryType(data.type)) {
+          amountStage.append(createAmountInputElement(data));
+        } else {
+          const deltaPill = document.createElement('span');
+          deltaPill.className = 'delta-pill';
+          deltaPill.setAttribute('aria-hidden', 'true');
+          nodeCol.append(deltaPill);
+        }
+
+        amountCell.append(amountStage, amtCur);
+        nodeBox.append(createOperatorElement(data), amountCell);
+        nodeCol.append(tallyRule, nodeBox);
+
+        // 4. Row Actions (Duplicate + Delete)
+        const actions = document.createElement('div');
+        actions.className = 'row-actions';
+
+        const dupBtn = document.createElement('button');
+        dupBtn.type = 'button';
+        dupBtn.className = 'row-action-btn dup-btn';
+        dupBtn.title = 'Duplicar fila';
+        dupBtn.setAttribute('aria-label', 'Duplicar fila');
+        dupBtn.innerHTML = `
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/>
+            <path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/>
+          </svg>
+        `;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'row-action-btn delete-btn';
+        delBtn.title = 'Eliminar fila';
+        delBtn.setAttribute('aria-label', 'Eliminar fila');
+        delBtn.innerHTML = `
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        `;
+
+        actions.append(dupBtn, delBtn);
+        li.append(handle, kbHint, conceptCell, nodeCol, actions);
+
+        attachRowListeners(li);
+        updateHandleAriaLabel(li, data);
+        return li;
+      }
+
+      function createOperatorElement(data) {
+        const meta = operatorMetaForType(data.type);
+        if (meta) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'op-btn';
+          btn.textContent = meta.symbol;
+          btn.title = meta.title;
+          btn.setAttribute('aria-label', meta.title);
+          return btn;
+        }
+        const span = document.createElement('span');
+        span.className = 'op-static';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = data.type === 'balance' ? '==' : '=';
+        return span;
+      }
+
+      function createAmountInputElement(data) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'decimal';
+        input.className = 'amount-input';
+        input.placeholder = '0';
+        input.value = formatCentsForInput(data.cents);
+        input.setAttribute('aria-label', `Importe en euros (${data.label || typeNameEs(data.type)})`);
+        return input;
+      }
+
+      function syncRowElementToData(li, data) {
+        const prevType = li.dataset.type;
+        li.dataset.type = data.type;
+
+        const conceptInput = li.querySelector('.concept-input');
+        if (document.activeElement !== conceptInput) {
+          conceptInput.value = data.label;
+        }
+        conceptInput.placeholder = placeholderForType(data.type);
+        conceptInput.setAttribute('aria-label', `Concepto (${typeNameEs(data.type)})`);
+
+        if (prevType !== data.type) {
+          const nodeBox = li.querySelector('.node-box');
+          const oldOp = nodeBox.querySelector('.op-btn, .op-static');
+          const newOp = createOperatorElement(data);
+          if (oldOp) oldOp.replaceWith(newOp);
+          bindOperatorClick(li);
+
+          const nodeCol = li.querySelector('.node-col');
+          const amountStage = li.querySelector('.amount-stage');
+          const existingInput = amountStage.querySelector('.amount-input');
+          const existingDelta = nodeCol.querySelector('.delta-pill');
+
+          if (isEntryType(data.type)) {
+            if (existingDelta) existingDelta.remove();
+            if (!existingInput) {
+              const inp = createAmountInputElement(data);
+              amountStage.append(inp);
+              bindAmountInputListeners(li, inp);
+            }
+          } else {
+            if (existingInput) existingInput.remove();
+            if (!existingDelta) {
+              const deltaPill = document.createElement('span');
+              deltaPill.className = 'delta-pill';
+              deltaPill.setAttribute('aria-hidden', 'true');
+              nodeCol.append(deltaPill);
+            }
+          }
+        }
+
+        const amountInput = li.querySelector('.amount-input');
+        if (amountInput && document.activeElement !== amountInput) {
+          amountInput.value = formatCentsForInput(data.cents);
+        }
+
+        updateHandleAriaLabel(li, data);
+      }
+
+      function updateHandleAriaLabel(li, data) {
+        const handle = li.querySelector('.drag-handle');
+        const name = data.label.trim() || typeNameEs(data.type);
+        handle.setAttribute('aria-label', `Reordenar ${name}`);
+      }
+
+      function renderAmountDisplay(amountDisplayEl, cents, showNegativeSign) {
+        const { signStr, intStr, decStr, isZeroDec } = splitCentsParts(cents, showNegativeSign);
+        const signEl = amountDisplayEl.querySelector('.amt-sign');
+        const intEl = amountDisplayEl.querySelector('.amt-int');
+        const decEl = amountDisplayEl.querySelector('.amt-dec');
+
+        signEl.textContent = signStr;
+        intEl.textContent = intStr;
+        decEl.textContent = decStr;
+        if (isZeroDec) {
+          decEl.classList.add('is-zero');
+          decEl.setAttribute('aria-hidden', 'true');
+        } else {
+          decEl.classList.remove('is-zero');
+          decEl.removeAttribute('aria-hidden');
+        }
+      }
+
+      /* ========================================================================
+         6. LIVE ARITHMETIC ENGINE (Recalculates Every Row Order Dynamically)
+         ======================================================================== */
+      function recalculateAll(pulseChanges = false) {
+        const rows = Array.from(ledgerList.children);
+        emptyState.hidden = rows.length > 0;
+
+        // Locate last == Balance index to mark any trailing items placed below it
+        let lastBalanceIdx = -1;
+        let hasCheckpointAfterLastBalance = false;
+        rows.forEach((li, idx) => {
+          if (li.dataset.type === 'balance') lastBalanceIdx = idx;
+        });
+        if (lastBalanceIdx !== -1) {
+          for (let i = lastBalanceIdx + 1; i < rows.length; i++) {
+            if (rows[i].dataset.type === 'subtotal') {
+              hasCheckpointAfterLastBalance = true;
+              break;
+            }
+          }
+        }
+
+        let runningCents = 0;
+        let blockDeltaCents = 0;
+        let hasPreviousCheckpoint = false;
+        let totalIncomeCents = 0;
+        let totalExpenseCents = 0;
+        let markedFirstAfterBalance = false;
+
+        rows.forEach((li, idx) => {
+          const id = Number(li.dataset.id);
+          const data = rowDataMap.get(id);
+          if (!data) return;
+
+          const isTrailingAfterBalance =
+            lastBalanceIdx !== -1 &&
+            idx > lastBalanceIdx &&
+            !hasCheckpointAfterLastBalance &&
+            isEntryType(data.type);
+
+          li.classList.toggle('is-after-balance', isTrailingAfterBalance);
+          const isFirstAfter = isTrailingAfterBalance && !markedFirstAfterBalance;
+          if (isFirstAfter) markedFirstAfterBalance = true;
+          li.classList.toggle('is-first-after-balance', isFirstAfter);
+
+          const amountDisplay = li.querySelector('.amount-display');
+
+          if (data.type === 'income') {
+            runningCents += data.cents;
+            blockDeltaCents += data.cents;
+            if (!isTrailingAfterBalance) totalIncomeCents += data.cents;
+            renderAmountDisplay(amountDisplay, data.cents, false);
+            li.removeAttribute('data-negative');
+          } else if (data.type === 'expense') {
+            runningCents -= data.cents;
+            blockDeltaCents -= data.cents;
+            if (!isTrailingAfterBalance) totalExpenseCents += data.cents;
+            renderAmountDisplay(amountDisplay, data.cents, false);
+            li.removeAttribute('data-negative');
+          } else if (data.type === 'neutral') {
+            // Neutral "0" node: displays its value without altering runningCents, blockDeltaCents, or net totals
+            renderAmountDisplay(amountDisplay, data.cents, false);
+            li.removeAttribute('data-negative');
+          } else if (data.type === 'subtotal' || data.type === 'balance') {
+            const prevComputed = data.computedCents;
+            data.computedCents = runningCents;
+            const isNeg = runningCents < 0;
+            if (isNeg) {
+              li.setAttribute('data-negative', 'true');
+            } else {
+              li.removeAttribute('data-negative');
+            }
+
+            renderAmountDisplay(amountDisplay, runningCents, true);
+
+            const deltaPill = li.querySelector('.delta-pill');
+            if (deltaPill) {
+              if (hasPreviousCheckpoint) {
+                const sign = blockDeltaCents >= 0 ? '+' : '';
+                deltaPill.textContent = `Δ ${sign}${formatCentsPlain(blockDeltaCents)}`;
+                deltaPill.hidden = false;
+              } else {
+                deltaPill.textContent = '';
+                deltaPill.hidden = true;
+              }
+            }
+
+            if (pulseChanges && prevComputed !== undefined && prevComputed !== runningCents) {
+              const box = li.querySelector('.node-box');
+              box.classList.remove('did-change');
+              void box.offsetWidth;
+              box.classList.add('did-change');
+            }
+
+            hasPreviousCheckpoint = true;
+            blockDeltaCents = 0;
+          }
+        });
+
+        // Header compact summary
+        const netCents = totalIncomeCents - totalExpenseCents;
+        const count = rows.length;
+        if (count === 0) {
+          sheetStats.textContent = '0 nodos';
+        } else {
+          sheetStats.textContent = `${count} ${count === 1 ? 'fila' : 'filas'} · Neto: ${formatCentsPlain(netCents, netCents % 100 !== 0)}`;
+        }
+
+        saveStateToStorage();
+      }
+
+      /* ========================================================================
+         7. ROW EVENT LISTENERS (Inline Edit, Sign Flip, Alt+Arrows, Actions)
+         ======================================================================== */
+      function attachRowListeners(li) {
+        const handle = li.querySelector('.drag-handle');
+        const conceptInput = li.querySelector('.concept-input');
+        const amountInput = li.querySelector('.amount-input');
+        const dupBtn = li.querySelector('.dup-btn');
+        const delBtn = li.querySelector('.delete-btn');
+
+        // Pointer drag on dedicated handle
+        handle.addEventListener('pointerdown', (e) => onRowHandlePointerDown(e, li, handle));
+
+        // Optional mouse drag from non-interactive node chrome (desktop mouse convenience)
+        li.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          if (e.target.closest('button, input, a')) return;
+          startDeferredMouseRowDrag(e, li, handle);
+        });
+
+        // Keyboard Grab-Move-Drop on handle
+        handle.addEventListener('keydown', (e) => onHandleKeyDown(e, li, handle));
+        handle.addEventListener('blur', () => onHandleBlur(li, handle));
+
+        // Reveal full row smoothly when keyboard focus lands inside
+        li.addEventListener('focusin', (e) => {
+          if (e.target.matches(':focus-visible') && li.getAnimations().length === 0) {
+            li.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        });
+
+        // Alt + ArrowUp / ArrowDown moves active row from ANY focused control inside it
+        li.addEventListener('keydown', (e) => {
+          if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            e.preventDefault();
+            const activeEl = document.activeElement;
+            moveRowByStep(li, e.key === 'ArrowUp' ? -1 : 1, activeEl);
+          }
+        });
+
+        // Concept Input
+        let conceptSnapBeforeFocus = null;
+        conceptInput.addEventListener('focus', () => {
+          conceptSnapBeforeFocus = captureSnapshot();
+        });
+
+        conceptInput.addEventListener('input', () => {
+          const data = rowDataMap.get(Number(li.dataset.id));
+          if (!data) return;
+          data.label = conceptInput.value;
+          updateHandleAriaLabel(li, data);
+          const amountInp = li.querySelector('.amount-input');
+          if (amountInp) {
+            amountInp.setAttribute('aria-label', `Importe en euros (${data.label || typeNameEs(data.type)})`);
+          }
+          saveStateToStorage();
+        });
+
+        conceptInput.addEventListener('blur', () => {
+          const data = rowDataMap.get(Number(li.dataset.id));
+          if (!data || !conceptSnapBeforeFocus) return;
+          const prevItem = conceptSnapBeforeFocus.rows.find((x) => x.id === data.id);
+          if (prevItem && prevItem.label !== data.label) {
+            pushHistory(conceptSnapBeforeFocus);
+          }
+          conceptSnapBeforeFocus = null;
+        });
+
+        conceptInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.altKey) {
+            e.preventDefault();
+            const amountInp = li.querySelector('.amount-input');
+            if (amountInp) {
+              amountInp.focus();
+              amountInp.select();
+            } else {
+              conceptInput.blur();
+            }
+          } else if (e.key === 'Escape') {
+            const data = rowDataMap.get(Number(li.dataset.id));
+            if (data && conceptSnapBeforeFocus) {
+              const prevItem = conceptSnapBeforeFocus.rows.find((x) => x.id === data.id);
+              if (prevItem) {
+                data.label = prevItem.label;
+                conceptInput.value = data.label;
+                updateHandleAriaLabel(li, data);
+                saveStateToStorage();
+              }
+            }
+            conceptSnapBeforeFocus = null;
+            conceptInput.blur();
+          }
+        });
+
+        bindOperatorClick(li);
+        if (amountInput) bindAmountInputListeners(li, amountInput);
+
+        // Duplicate Row
+        dupBtn.addEventListener('click', () => {
+          const data = rowDataMap.get(Number(li.dataset.id));
+          if (!data) return;
+          pushHistory();
+          const oldRects = captureRowRects();
+          const cloneData = {
+            id: nextId++,
+            type: data.type,
+            label: data.label,
+            cents: data.cents,
+            computedCents: 0
+          };
+          rowDataMap.set(cloneData.id, cloneData);
+          const newLi = createRowElement(cloneData);
+          li.after(newLi);
+          recalculateAll(true);
+          animateFLIP(oldRects);
+          const targetInput = newLi.querySelector('.concept-input');
+          if (targetInput) {
+            targetInput.focus();
+            targetInput.select();
+          }
+          announcePolite(`Fila duplicada: ${cloneData.label || typeNameEs(cloneData.type)}`);
+        });
+
+        // Delete Row
+        delBtn.addEventListener('click', () => {
+          deleteRow(li);
+        });
+      }
+
+      function bindOperatorClick(li) {
+        const opBtn = li.querySelector('.op-btn');
+        if (!opBtn) return;
+        opBtn.addEventListener('click', () => {
+          const data = rowDataMap.get(Number(li.dataset.id));
+          if (!data) return;
+          pushHistory();
+          // Cycle: Ingreso (+) -> Gasto (−) -> Neutro (0) -> Ingreso (+)
+          data.type = data.type === 'income'
+            ? 'expense'
+            : (data.type === 'expense' ? 'neutral' : 'income');
+          syncRowElementToData(li, data);
+          recalculateAll(true);
+          // Re-focus the replaced operator button so keyboard context is kept
+          const newOpBtn = li.querySelector('.op-btn');
+          if (newOpBtn) newOpBtn.focus({ preventScroll: true });
+          announcePolite(`Cambiado a ${typeNameEs(data.type)}`);
+        });
+      }
+
+      function bindAmountInputListeners(li, amountInput) {
+        let snapBeforeEdit = null;
+        let originalCents = 0;
+        let originalType = 'income';
+
+        amountInput.addEventListener('focus', () => {
+          const data = rowDataMap.get(Number(li.dataset.id));
+          if (!data) return;
+          snapBeforeEdit = captureSnapshot();
+          originalCents = data.cents;
+          originalType = data.type;
+          amountInput.value = formatCentsForInput(data.cents);
+          requestAnimationFrame(() => amountInput.select());
+        });
+
+        // Live recalculation on every keystroke!
+        amountInput.addEventListener('input', () => {
+          const data = rowDataMap.get(Number(li.dataset.id));
+          if (!data) return;
+          const parsed = parseUserAmount(amountInput.value);
+          if (!parsed.valid) return;
+
+          if (parsed.explicitSign === '-' && data.type !== 'expense') {
+            data.type = 'expense';
+            li.dataset.type = 'expense';
+            const meta = operatorMetaForType('expense');
+            const opBtn = li.querySelector('.op-btn');
+            if (opBtn && meta) {
+              opBtn.textContent = meta.symbol;
+              opBtn.title = meta.title;
+              opBtn.setAttribute('aria-label', meta.title);
+            }
+            const conceptInp = li.querySelector('.concept-input');
+            if (conceptInp) {
+              conceptInp.placeholder = placeholderForType('expense');
+              conceptInp.setAttribute('aria-label', 'Concepto (Gasto)');
+            }
+          } else if (parsed.explicitSign === '+' && data.type !== 'income') {
+            data.type = 'income';
+            li.dataset.type = 'income';
+            const meta = operatorMetaForType('income');
+            const opBtn = li.querySelector('.op-btn');
+            if (opBtn && meta) {
+              opBtn.textContent = meta.symbol;
+              opBtn.title = meta.title;
+              opBtn.setAttribute('aria-label', meta.title);
+            }
+            const conceptInp = li.querySelector('.concept-input');
+            if (conceptInp) {
+              conceptInp.placeholder = placeholderForType('income');
+              conceptInp.setAttribute('aria-label', 'Concepto (Ingreso)');
+            }
+          }
+
+          data.cents = parsed.cents;
+          recalculateAll(false);
+        });
+
+        amountInput.addEventListener('blur', () => {
+          const data = rowDataMap.get(Number(li.dataset.id));
+          if (!data) return;
+          const parsed = parseUserAmount(amountInput.value);
+          if (parsed.valid) {
+            data.cents = parsed.cents;
+          } else {
+            data.cents = originalCents;
+          }
+          amountInput.value = formatCentsForInput(data.cents);
+          recalculateAll(true);
+
+          if (snapBeforeEdit && (data.cents !== originalCents || data.type !== originalType)) {
+            pushHistory(snapBeforeEdit);
+          }
+          snapBeforeEdit = null;
+        });
+
+        amountInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.altKey) {
+            e.preventDefault();
+            if (e.shiftKey) {
+              // Shift+Enter: commit and insert another row of the same type right below
+              amountInput.blur();
+              const data = rowDataMap.get(Number(li.dataset.id));
+              insertNewNode(data ? data.type : 'expense', li.nextElementSibling);
+            } else {
+              amountInput.blur();
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            const data = rowDataMap.get(Number(li.dataset.id));
+            if (data) {
+              data.cents = originalCents;
+              if (data.type !== originalType) {
+                data.type = originalType;
+                syncRowElementToData(li, data);
+              }
+            }
+            snapBeforeEdit = null;
+            recalculateAll(false);
+            amountInput.blur();
+          }
+        });
+      }
+
+      function deleteRow(li) {
+        const id = Number(li.dataset.id);
+        const data = rowDataMap.get(id);
+        if (!data) return;
+
+        const nextFocusTarget =
+          li.nextElementSibling?.querySelector('.drag-handle') ||
+          li.previousElementSibling?.querySelector('.drag-handle') ||
+          document.querySelector('.palette-node');
+
+        pushHistory();
+        const oldRects = captureRowRects();
+        const label = data.label.trim() || typeNameEs(data.type);
+        rowDataMap.delete(id);
+        li.remove();
+        recalculateAll(true);
+        animateFLIP(oldRects);
+
+        if (nextFocusTarget) nextFocusTarget.focus({ preventScroll: true });
+        showUndoToast(`"${label}" eliminada`);
+        announcePolite(`Fila ${label} eliminada`);
+      }
+
+      function insertNewNode(type, referenceNode = undefined, focusInput = isEntryType(type)) {
+        pushHistory();
+        const oldRects = captureRowRects();
+
+        const defaultLabel = type === 'balance' ? 'Balance' : '';
+        const data = {
+          id: nextId++,
+          type,
+          label: defaultLabel,
+          cents: 0,
+          computedCents: 0
+        };
+        rowDataMap.set(data.id, data);
+        const li = createRowElement(data);
+
+        // Smart insertion spot when clicked/triggered via shortcut (referenceNode === undefined):
+        // Income, Expense, Neutral, and Subtotal go right before the final == Balance (if the last row is == Balance),
+        // while a new == Balance appends at the very end.
+        let ref = referenceNode;
+        if (ref === undefined) {
+          const lastChild = ledgerList.lastElementChild;
+          if ((isEntryType(type) || type === 'subtotal') && lastChild && lastChild.dataset.type === 'balance') {
+            ref = lastChild;
+          } else {
+            ref = null;
+          }
+        }
+
+        if (ref) {
+          ref.before(li);
+        } else {
+          ledgerList.append(li);
+        }
+
+        recalculateAll(true);
+        animateFLIP(oldRects);
+
+        // Subtle entry animation on the new item
+        if (!prefersReducedMotion.matches) {
+          li.animate(
+            [
+              { opacity: 0, translate: '0 -8px', scale: '0.98' },
+              { opacity: 1, translate: '0 0', scale: '1' }
+            ],
+            { duration: 190, easing: 'ease-out' }
+          );
+        }
+
+        li.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
+        if (focusInput) {
+          const conceptInp = li.querySelector('.concept-input');
+          if (conceptInp) {
+            conceptInp.focus({ preventScroll: true });
+            conceptInp.select();
+          }
+        }
+
+        announcePolite(`${typeNameEs(type)} añadido`);
+        return li;
+      }
+
+      /* ========================================================================
+         8. ATOMIC DOM MOVE + FLIP ANIMATION ENGINE
+         ======================================================================== */
+      function moveNodeInContainer(container, item, referenceNode) {
+        if (referenceNode === item || (item.nextElementSibling === referenceNode && item.parentElement === container)) {
+          return false;
+        }
+        // moveBefore() only performs atomic moves on ALREADY connected nodes in the same document!
+        if (supportsMoveBefore && item.isConnected && container.isConnected) {
+          container.moveBefore(item, referenceNode);
+        } else if (referenceNode) {
+          referenceNode.before(item);
+        } else {
+          container.append(item);
+        }
+        return true;
+      }
+
+      function captureRowRects() {
+        const rects = new Map();
+        for (const li of ledgerList.children) {
+          li.getAnimations().forEach((a) => a.finish());
+          rects.set(li, li.getBoundingClientRect());
+        }
+        return rects;
+      }
+
+      function animateFLIP(oldRects, customFromRectMap = null) {
+        if (prefersReducedMotion.matches) return;
+        for (const li of ledgerList.children) {
+          const prev = customFromRectMap?.get(li) ?? oldRects.get(li);
+          if (!prev) continue;
+          const next = li.getBoundingClientRect();
+          const dx = prev.left - next.left;
+          const dy = prev.top - next.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+
+          li.animate(
+            [
+              { translate: `${dx}px ${dy}px` },
+              { translate: '0 0' }
+            ],
+            {
+              duration: 210,
+              easing: 'cubic-bezier(0.2, 0.85, 0.25, 1)'
+            }
+          );
+        }
+      }
+
+      /* ========================================================================
+         9. POINTER DRAG-AND-DROP (Modern Web Guidance Compliant)
+            - Dedicated handle + pointer capture + single pointerId
+            - Layout midpoint destination detection
+            - Fixed CSS ::before/::after drop marker in gap (no jittery shifts)
+            - Edge auto-scrolling via rAF
+            - Escape cancels cleanly
+         ======================================================================== */
+      let activeDrag = null;
+
+      function computeDropDestination(clientY, draggedItem = null) {
+        const children = Array.from(ledgerList.children);
+        if (children.length === 0) {
+          const listRect = ledgerList.getBoundingClientRect();
+          return {
+            referenceNode: null,
+            isNoOp: false,
+            markerX: listRect.left,
+            markerY: listRect.top + 8,
+            markerW: listRect.width
+          };
+        }
+
+        const listRect = ledgerList.getBoundingClientRect();
+        const clampedY = Math.max(listRect.top, Math.min(listRect.bottom, clientY));
+        // Convert viewport Y to list layout coordinate space (offsetTop ignores CSS translate!)
+        const localY = clampedY - listRect.top - ledgerList.clientTop + ledgerList.scrollTop;
+
+        let referenceNode = null;
+        let refIndex = children.length;
+
+        for (let i = 0; i < children.length; i++) {
+          const child = children[i];
+          const mid = child.offsetTop + child.offsetHeight / 2;
+          if (localY < mid) {
+            referenceNode = child;
+            refIndex = i;
+            break;
+          }
+        }
+
+        const isNoOp =
+          draggedItem !== null &&
+          (referenceNode === draggedItem || draggedItem.nextElementSibling === referenceNode);
+
+        // Compute exact gap Y from layout rects (subtracting any dragged item translate!)
+        const getUntranslatedRect = (el) => {
+          if (el === draggedItem && activeDrag?.currentDy) {
+            const r = el.getBoundingClientRect();
+            return {
+              top: r.top - activeDrag.currentDy,
+              bottom: r.bottom - activeDrag.currentDy,
+              left: r.left,
+              width: r.width
+            };
+          }
+          return el.getBoundingClientRect();
+        };
+
+        let markerY;
+        if (refIndex === 0) {
+          const firstRect = getUntranslatedRect(children[0]);
+          markerY = firstRect.top - 4;
+        } else if (refIndex >= children.length) {
+          const lastRect = getUntranslatedRect(children[children.length - 1]);
+          markerY = lastRect.bottom + 4;
+        } else {
+          const prevRect = getUntranslatedRect(children[refIndex - 1]);
+          const nextRect = getUntranslatedRect(children[refIndex]);
+          markerY = (prevRect.bottom + nextRect.top) / 2;
+        }
+
+        return {
+          referenceNode,
+          isNoOp,
+          markerX: listRect.left + 6,
+          markerY,
+          markerW: listRect.width - 12
+        };
+      }
+
+      function renderDropMarker(dest) {
+        if (!dest || dest.isNoOp) {
+          clearDropMarker();
+          return;
+        }
+        ledgerList.setAttribute('data-drop', '');
+        ledgerList.style.setProperty('--drop-x', `${dest.markerX}px`);
+        ledgerList.style.setProperty('--drop-y', `${dest.markerY}px`);
+        ledgerList.style.setProperty('--drop-w', `${dest.markerW}px`);
+      }
+
+      function clearDropMarker() {
+        ledgerList.removeAttribute('data-drop');
+        ledgerList.style.removeProperty('--drop-x');
+        ledgerList.style.removeProperty('--drop-y');
+        ledgerList.style.removeProperty('--drop-w');
+      }
+
+      function onRowHandlePointerDown(e, li, handle) {
+        if (e.button !== 0 || activeDrag) return;
+        // Exit any active keyboard grab first
+        if (kbGrabState) cancelKeyboardGrab(false);
+
+        e.preventDefault();
+        beginRowPointerDrag(e.pointerId, e.clientY, li, handle);
+      }
+
+      function startDeferredMouseRowDrag(e, li, handle) {
+        if (activeDrag) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const pid = e.pointerId;
+
+        const onMove = (ev) => {
+          if (ev.pointerId !== pid) return;
+          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 5) {
+            cleanup();
+            if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+              document.activeElement.blur();
+            }
+            beginRowPointerDrag(pid, ev.clientY, li, handle);
+          }
+        };
+
+        const cleanup = () => {
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', cleanup);
+          document.removeEventListener('pointercancel', cleanup);
+        };
+
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', cleanup);
+        document.addEventListener('pointercancel', cleanup);
+      }
+
+      function beginRowPointerDrag(pointerId, startClientY, li, handle) {
+        li.getAnimations().forEach((a) => a.finish());
+
+        try {
+          handle.setPointerCapture(pointerId);
+        } catch {
+          // Ignore synthetic events where pointerId capture isn't active
+        }
+
+        const startScrollY = window.scrollY;
+        document.documentElement.classList.add('is-dragging');
+        li.classList.add('is-lifted');
+
+        const dragToken = Symbol('drag');
+        li._dragToken = dragToken;
+
+        activeDrag = {
+          kind: 'reorder',
+          token: dragToken,
+          pointerId,
+          li,
+          handle,
+          startClientY,
+          lastClientY: startClientY,
+          startScrollY,
+          currentDy: 0,
+          destination: computeDropDestination(startClientY, li),
+          rafId: null,
+          lastFrameTime: performance.now()
+        };
+
+        const updatePosition = () => {
+          if (!activeDrag || activeDrag.kind !== 'reorder') return;
+          const scrollDelta = window.scrollY - activeDrag.startScrollY;
+          const dy = (activeDrag.lastClientY - activeDrag.startClientY) + scrollDelta;
+          activeDrag.currentDy = dy;
+          li.style.translate = `0 ${dy}px`;
+          activeDrag.destination = computeDropDestination(activeDrag.lastClientY, li);
+          renderDropMarker(activeDrag.destination);
+        };
+
+        // Edge auto-scroll loop for viewport while dragging
+        const autoScrollLoop = (now) => {
+          if (!activeDrag || activeDrag.kind !== 'reorder') return;
+          const dt = Math.min(0.05, (now - activeDrag.lastFrameTime) / 1000);
+          activeDrag.lastFrameTime = now;
+
+          const vh = window.innerHeight;
+          const zone = Math.min(96, vh / 3);
+          const y = activeDrag.lastClientY;
+          let speed = 0;
+
+          if (y < zone) {
+            const ratio = Math.min(1.6, (zone - y) / zone);
+            speed = -520 * ratio;
+          } else if (y > vh - zone) {
+            const ratio = Math.min(1.6, (y - (vh - zone)) / zone);
+            speed = 520 * ratio;
+          }
+
+          if (speed !== 0) {
+            const prevScroll = window.scrollY;
+            window.scrollBy(0, speed * dt);
+            if (window.scrollY !== prevScroll) {
+              updatePosition();
+            }
+          }
+
+          activeDrag.rafId = requestAnimationFrame(autoScrollLoop);
+        };
+        activeDrag.rafId = requestAnimationFrame(autoScrollLoop);
+
+        const onPointerMove = (ev) => {
+          if (!activeDrag || ev.pointerId !== pointerId) return;
+          activeDrag.lastClientY = ev.clientY;
+          updatePosition();
+        };
+
+        const onPointerUp = (ev) => {
+          if (!activeDrag || ev.pointerId !== pointerId) return;
+          finishDrag(false);
+        };
+
+        const onPointerCancel = (ev) => {
+          if (!activeDrag || ev.pointerId !== pointerId) return;
+          finishDrag(true);
+        };
+
+        const onLostCapture = () => {
+          if (!activeDrag || activeDrag.pointerId !== pointerId) return;
+          if (!handle.hasPointerCapture(pointerId)) {
+            finishDrag(false);
+          }
+        };
+
+        const onKeyDown = (ev) => {
+          if (ev.key === 'Escape' && activeDrag) {
+            ev.preventDefault();
+            finishDrag(true);
+          }
+        };
+
+        const finishDrag = (cancelled) => {
+          if (!activeDrag || activeDrag.token !== dragToken) return;
+          if (activeDrag.rafId) cancelAnimationFrame(activeDrag.rafId);
+
+          document.removeEventListener('pointermove', onPointerMove);
+          document.removeEventListener('pointerup', onPointerUp);
+          document.removeEventListener('pointercancel', onPointerCancel);
+          handle.removeEventListener('lostpointercapture', onLostCapture);
+          document.removeEventListener('keydown', onKeyDown, true);
+
+          if (handle.hasPointerCapture(pointerId)) {
+            try { handle.releasePointerCapture(pointerId); } catch {}
+          }
+
+          document.documentElement.classList.remove('is-dragging');
+          clearDropMarker();
+
+          // Measure released visual rect BEFORE clearing drag translate
+          const releasedRect = li.getBoundingClientRect();
+          const dest = activeDrag.destination;
+          activeDrag = null;
+
+          li.style.translate = '';
+
+          if (cancelled || !dest || dest.isNoOp) {
+            const targetRect = li.getBoundingClientRect();
+            const dy = releasedRect.top - targetRect.top;
+            if (!prefersReducedMotion.matches && Math.abs(dy) > 0.5) {
+              const anim = li.animate(
+                [{ translate: `0 ${dy}px` }, { translate: '0 0' }],
+                { duration: 180, easing: 'ease-out' }
+              );
+              anim.finished.finally(() => {
+                if (li._dragToken === dragToken) li.classList.remove('is-lifted');
+              });
+            } else {
+              li.classList.remove('is-lifted');
+            }
+            if (cancelled) announcePolite('Reordenación cancelada');
+            return;
+          }
+
+          // Commit real DOM reorder + FLIP siblings & released item
+          pushHistory();
+          const oldRects = captureRowRects();
+          oldRects.set(li, releasedRect);
+
+          moveNodeInContainer(ledgerList, li, dest.referenceNode);
+          li.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          recalculateAll(true);
+
+          if (!prefersReducedMotion.matches) {
+            animateFLIP(oldRects);
+            setTimeout(() => {
+              if (li._dragToken === dragToken) li.classList.remove('is-lifted');
+            }, 220);
+          } else {
+            li.classList.remove('is-lifted');
+          }
+
+          const idx = Array.from(ledgerList.children).indexOf(li) + 1;
+          const total = ledgerList.children.length;
+          const data = rowDataMap.get(Number(li.dataset.id));
+          const label = data?.label.trim() || typeNameEs(data?.type);
+          announcePolite(`${label} movido a la fila ${idx} de ${total}`);
+        };
+
+        document.addEventListener('pointermove', onPointerMove);
+        document.addEventListener('pointerup', onPointerUp);
+        document.addEventListener('pointercancel', onPointerCancel);
+        handle.addEventListener('lostpointercapture', onLostCapture);
+        document.addEventListener('keydown', onKeyDown, true);
+      }
+
+      /* ========================================================================
+         10. PALETTE DRAG-TO-INSERT + CLICK-TO-ADD
+         ======================================================================== */
+      document.querySelectorAll('.palette-node').forEach((btn) => {
+        const nodeType = btn.dataset.nodeType;
+        let suppressNextClick = false;
+
+        btn.addEventListener('click', (e) => {
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            e.preventDefault();
+            return;
+          }
+          insertNewNode(nodeType);
+        });
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 || activeDrag) return;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const pointerId = e.pointerId;
+          let ghost = null;
+          let dest = null;
+
+          const startPaletteDrag = (ev) => {
+            suppressNextClick = true;
+            document.documentElement.classList.add('is-dragging');
+            ghost = document.createElement('div');
+            ghost.className = 'palette-drag-ghost';
+            ghost.textContent = btn.querySelector('.palette-node-label').textContent.trim().replace(/\s+/g, ' ');
+            document.body.append(ghost);
+
+            activeDrag = { kind: 'palette', pointerId };
+            positionGhost(ev);
+          };
+
+          const positionGhost = (ev) => {
+            if (!ghost) return;
+            ghost.style.translate = `${ev.clientX + 12}px ${ev.clientY - 18}px`;
+
+            const canvasRect = canvasArea.getBoundingClientRect();
+            const overCanvas =
+              ev.clientX >= canvasRect.left - 24 &&
+              ev.clientX <= canvasRect.right + 24 &&
+              ev.clientY >= canvasRect.top - 24 &&
+              ev.clientY <= canvasRect.bottom + 24;
+
+            if (overCanvas) {
+              dest = computeDropDestination(ev.clientY, null);
+              renderDropMarker(dest);
+            } else {
+              dest = null;
+              clearDropMarker();
+            }
+          };
+
+          const onMove = (ev) => {
+            if (ev.pointerId !== pointerId) return;
+            if (!ghost) {
+              if (Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 6) {
+                startPaletteDrag(ev);
+              }
+            } else {
+              positionGhost(ev);
+            }
+          };
+
+          const onKeyDown = (ev) => {
+            if (ev.key === 'Escape' && ghost) {
+              ev.preventDefault();
+              finishPaletteDrag(true);
+            }
+          };
+
+          const finishPaletteDrag = (cancelled) => {
+            document.removeEventListener('pointermove', onMove);
+            document.removeEventListener('pointerup', onUp);
+            document.removeEventListener('pointercancel', onCancel);
+            document.removeEventListener('keydown', onKeyDown, true);
+
+            if (ghost) {
+              ghost.remove();
+              ghost = null;
+              document.documentElement.classList.remove('is-dragging');
+              clearDropMarker();
+              activeDrag = null;
+
+              if (!cancelled && dest) {
+                insertNewNode(nodeType, dest.referenceNode);
+              }
+              // Reset click suppression on next tick
+              setTimeout(() => { suppressNextClick = false; }, 0);
+            }
+          };
+
+          const onUp = (ev) => {
+            if (ev.pointerId !== pointerId) return;
+            finishPaletteDrag(false);
+          };
+
+          const onCancel = (ev) => {
+            if (ev.pointerId !== pointerId) return;
+            finishPaletteDrag(true);
+          };
+
+          document.addEventListener('pointermove', onMove);
+          document.addEventListener('pointerup', onUp);
+          document.addEventListener('pointercancel', onCancel);
+          document.addEventListener('keydown', onKeyDown, true);
+        });
+      });
+
+      /* ========================================================================
+         11. KEYBOARD GRAB-MOVE-DROP REORDERING
+         ======================================================================== */
+      let kbGrabState = null; // { li, handle, originalNextSibling, startSnapshot, isMovingFocus }
+
+      function onHandleKeyDown(e, li, handle) {
+        const isGrabbed = kbGrabState?.li === li;
+
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (!isGrabbed) {
+            if (kbGrabState) commitKeyboardGrab();
+            kbGrabState = {
+              li,
+              handle,
+              originalNextSibling: li.nextElementSibling,
+              startSnapshot: captureSnapshot(),
+              moved: false,
+              isMovingFocus: false
+            };
+            handle.setAttribute('aria-pressed', 'true');
+            li.classList.add('is-kb-grabbed');
+            const hint = li.querySelector('.kb-hint');
+            if (hint) hint.textContent = '↑↓ mover · Espacio soltar · Esc cancelar';
+            const data = rowDataMap.get(Number(li.dataset.id));
+            announcePolite(`${data?.label || typeNameEs(data?.type)} seleccionado. Usa flechas arriba o abajo para mover, Espacio para soltar, Escape para cancelar.`);
+          } else {
+            commitKeyboardGrab();
+          }
+          return;
+        }
+
+        if (!isGrabbed) return;
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cancelKeyboardGrab(true);
+          return;
+        }
+
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowUp' ? -1 : 1;
+          const didMove = moveRowDomOneStep(li, dir, handle);
+          if (didMove) kbGrabState.moved = true;
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          if (li !== ledgerList.firstElementChild) {
+            moveRowToReference(li, ledgerList.firstElementChild, handle);
+            kbGrabState.moved = true;
+          }
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          if (li !== ledgerList.lastElementChild) {
+            moveRowToReference(li, null, handle);
+            kbGrabState.moved = true;
+          }
+        }
+      }
+
+      function onHandleBlur(li, handle) {
+        if (!kbGrabState || kbGrabState.li !== li || kbGrabState.isMovingFocus) return;
+        commitKeyboardGrab();
+      }
+
+      function commitKeyboardGrab() {
+        if (!kbGrabState) return;
+        const { li, handle, startSnapshot, moved } = kbGrabState;
+        kbGrabState = null;
+        handle.setAttribute('aria-pressed', 'false');
+        li.classList.remove('is-kb-grabbed');
+        const hint = li.querySelector('.kb-hint');
+        if (hint) hint.textContent = 'Espacio para mover';
+
+        if (moved) {
+          pushHistory(startSnapshot);
+          const idx = Array.from(ledgerList.children).indexOf(li) + 1;
+          const data = rowDataMap.get(Number(li.dataset.id));
+          announcePolite(`${data?.label || typeNameEs(data?.type)} soltado en fila ${idx} de ${ledgerList.children.length}`);
+        }
+      }
+
+      function cancelKeyboardGrab(announce = true) {
+        if (!kbGrabState) return;
+        const { li, handle, originalNextSibling, moved } = kbGrabState;
+        kbGrabState.isMovingFocus = true;
+        const oldRects = captureRowRects();
+
+        if (moved) {
+          const ref = originalNextSibling && originalNextSibling.parentElement === ledgerList
+            ? originalNextSibling
+            : null;
+          moveNodeInContainer(ledgerList, li, ref);
+          li.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          recalculateAll(true);
+          animateFLIP(oldRects);
+        }
+
+        handle.setAttribute('aria-pressed', 'false');
+        li.classList.remove('is-kb-grabbed');
+        const hint = li.querySelector('.kb-hint');
+        if (hint) hint.textContent = 'Espacio para mover';
+        kbGrabState = null;
+        handle.focus({ preventScroll: true });
+        if (announce) announcePolite('Reordenación cancelada', !supportsMoveBefore);
+      }
+
+      function moveRowByStep(li, dir, focusTarget) {
+        const target = dir < 0 ? li.previousElementSibling : li.nextElementSibling?.nextElementSibling ?? null;
+        if (dir < 0 && !li.previousElementSibling) return false;
+        if (dir > 0 && !li.nextElementSibling) return false;
+
+        pushHistory();
+        moveRowToReference(li, target, focusTarget);
+        return true;
+      }
+
+      function moveRowDomOneStep(li, dir, handle) {
+        if (dir < 0 && !li.previousElementSibling) return false;
+        if (dir > 0 && !li.nextElementSibling) return false;
+        const target = dir < 0 ? li.previousElementSibling : li.nextElementSibling.nextElementSibling;
+        moveRowToReference(li, target, handle);
+        return true;
+      }
+
+      function moveRowToReference(li, referenceNode, focusTarget) {
+        if (kbGrabState) kbGrabState.isMovingFocus = true;
+        const oldRects = captureRowRects();
+
+        moveNodeInContainer(ledgerList, li, referenceNode);
+        li.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        recalculateAll(true);
+
+        if (focusTarget instanceof HTMLElement) {
+          focusTarget.focus({ preventScroll: true });
+        }
+        if (kbGrabState) kbGrabState.isMovingFocus = false;
+
+        animateFLIP(oldRects);
+
+        const idx = Array.from(ledgerList.children).indexOf(li) + 1;
+        const total = ledgerList.children.length;
+        const data = rowDataMap.get(Number(li.dataset.id));
+        const name = data?.label.trim() || typeNameEs(data?.type);
+        announcePolite(`${name}, fila ${idx} de ${total}`, !supportsMoveBefore);
+      }
+
+      /* ========================================================================
+         12. ACCESSIBLE ANNOUNCEMENTS, TOASTS & TOOLBAR CONTROLS
+         ======================================================================== */
+      function announcePolite(message, delayForRefocus = false) {
+        if (liveAnnounceTimer) clearTimeout(liveAnnounceTimer);
+        liveStatus.textContent = '';
+        liveAnnounceTimer = setTimeout(() => {
+          liveStatus.textContent = message;
+        }, delayForRefocus ? 480 : 40);
+      }
+
+      function showToast(text, { showUndo = false, customUndoFn = null, tone = 'default', duration = 5000 } = {}) {
+        if (toastTimer) clearTimeout(toastTimer);
+        pendingToastUndoFn = showUndo ? customUndoFn : null;
+        toastMsg.textContent = text;
+        toastUndoBtn.hidden = !showUndo;
+        if (tone === 'error') {
+          toastBar.dataset.tone = 'error';
+        } else {
+          delete toastBar.dataset.tone;
+        }
+        toastBar.hidden = false;
+        toastTimer = setTimeout(() => {
+          toastBar.hidden = true;
+          pendingToastUndoFn = null;
+        }, duration);
+      }
+
+      function showUndoToast(text, customUndoFn = null) {
+        showToast(text, { showUndo: true, customUndoFn, tone: 'default', duration: 5000 });
+      }
+
+      function hideToast() {
+        if (toastTimer) clearTimeout(toastTimer);
+        pendingToastUndoFn = null;
+        toastBar.hidden = true;
+      }
+
+      toastUndoBtn.addEventListener('click', () => {
+        const fn = pendingToastUndoFn;
+        hideToast();
+        if (typeof fn === 'function') {
+          fn();
+        } else {
+          undo();
+        }
+      });
+
+      undoBtn.addEventListener('click', undo);
+      redoBtn.addEventListener('click', redo);
+      mobileUndoBtn.addEventListener('click', undo);
+      mobileRedoBtn.addEventListener('click', redo);
+
+      // Mobile single-row dropdown menu toggle, light-dismiss & Escape handling
+      function setMobileMenuOpen(open, restoreFocus = false) {
+        if (open) {
+          toolboxFooterControls.dataset.open = 'true';
+          mobileMenuBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          delete toolboxFooterControls.dataset.open;
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) mobileMenuBtn.focus({ preventScroll: true });
+        }
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = toolboxFooterControls.dataset.open === 'true';
+        setMobileMenuOpen(!isOpen);
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (toolboxFooterControls.dataset.open !== 'true') return;
+        const t = e.target;
+        if (t instanceof Node && (toolboxFooterControls.contains(t) || mobileMenuBtn.contains(t))) {
+          return;
+        }
+        setMobileMenuOpen(false);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && toolboxFooterControls.dataset.open === 'true') {
+          e.preventDefault();
+          e.stopPropagation();
+          setMobileMenuOpen(false, true);
+        }
+      }, true);
+
+      window.matchMedia('(max-width: 820px)').addEventListener('change', (mq) => {
+        if (!mq.matches) setMobileMenuOpen(false);
+      });
+
+      // Global Keyboard Shortcuts: Undo/Redo + Quick Node Insertion (+, -, =)
+      document.addEventListener('keydown', (e) => {
+        const mod = e.metaKey || e.ctrlKey;
+        if (mod && !e.altKey) {
+          if (e.key.toLowerCase() === 'z') {
+            if (document.activeElement instanceof HTMLInputElement) return;
+            e.preventDefault();
+            if (e.shiftKey) redo();
+            else undo();
+          } else if (e.key.toLowerCase() === 'y') {
+            if (document.activeElement instanceof HTMLInputElement) return;
+            e.preventDefault();
+            redo();
+          }
+          return;
+        }
+
+        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat) return;
+        if (activeDrag || kbGrabState) return;
+
+        const active = document.activeElement;
+        if (
+          active instanceof HTMLInputElement ||
+          active instanceof HTMLTextAreaElement ||
+          active instanceof HTMLSelectElement ||
+          (active instanceof HTMLElement && active.isContentEditable)
+        ) {
+          return;
+        }
+
+        if (e.key === '+') {
+          e.preventDefault();
+          insertNewNode('income', undefined, true);
+        } else if (e.key === '-') {
+          e.preventDefault();
+          insertNewNode('expense', undefined, true);
+        } else if (e.key === '0') {
+          e.preventDefault();
+          insertNewNode('neutral', undefined, true);
+        } else if (e.key === '=') {
+          e.preventDefault();
+          insertNewNode('subtotal', undefined, false);
+        }
+      });
+
+      // Persist & support Undo on Sheet Title edits
+      let titleSnapBeforeFocus = null;
+      sheetTitleInput.addEventListener('focus', () => {
+        titleSnapBeforeFocus = captureSnapshot();
+      });
+      sheetTitleInput.addEventListener('input', () => {
+        syncActiveTabLabel();
+        saveStateToStorage();
+      });
+      sheetTitleInput.addEventListener('blur', () => {
+        if (titleSnapBeforeFocus && titleSnapBeforeFocus.title !== sheetTitleInput.value) {
+          pushHistory(titleSnapBeforeFocus);
+        }
+        titleSnapBeforeFocus = null;
+        syncActiveTabLabel();
+        saveStateToStorage();
+      });
+      sheetTitleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sheetTitleInput.blur();
+        } else if (e.key === 'Escape') {
+          if (titleSnapBeforeFocus) {
+            sheetTitleInput.value = titleSnapBeforeFocus.title;
+            syncActiveTabLabel();
+            saveStateToStorage();
+          }
+          titleSnapBeforeFocus = null;
+          sheetTitleInput.blur();
+        }
+      });
+
+      // Style switch: Nodos vs Cuaderno
+      function setVisualStyle(style) {
+        const normalized = style === 'nodes' ? 'nodes' : 'notebook';
+        appFrame.dataset.style = normalized;
+        styleNodesBtn.setAttribute('aria-pressed', String(normalized === 'nodes'));
+        styleNotebookBtn.setAttribute('aria-pressed', String(normalized === 'notebook'));
+        saveStateToStorage();
+      }
+
+      styleNodesBtn.addEventListener('click', () => setVisualStyle('nodes'));
+      styleNotebookBtn.addEventListener('click', () => setVisualStyle('notebook'));
+
+      // Color Scheme Toggle (Default: "light" / Papel)
+      function currentRenderedTheme() {
+        const metaVal = colorSchemeMeta.content;
+        if (metaVal === 'dark' || metaVal === 'light') return metaVal;
+        return systemDarkQuery.matches ? 'dark' : 'light';
+      }
+
+      function syncThemeButtons() {
+        const active = currentRenderedTheme();
+        themePaperBtn.setAttribute('aria-pressed', String(active === 'light'));
+        themeDarkBtn.setAttribute('aria-pressed', String(active === 'dark'));
+      }
+
+      function selectTheme(target) {
+        const normalized = target === 'dark' ? 'dark' : 'light';
+        colorSchemeMeta.content = normalized;
+        syncThemeButtons();
+        saveStateToStorage();
+      }
+
+      themePaperBtn.addEventListener('click', () => selectTheme('light'));
+      themeDarkBtn.addEventListener('click', () => selectTheme('dark'));
+      systemDarkQuery.addEventListener('change', syncThemeButtons);
+
+      // Reset to Scanned Example / Empty Sheet ("Nuevo")
+      function loadPreset(presetList, titleText, recordUndo = true) {
+        const hasExistingContent = ledgerList.children.length > 0 || sheetTitleInput.value.trim() !== '';
+        if (recordUndo && hasExistingContent) {
+          pushHistory();
+        }
+        sheetTitleInput.value = titleText;
+        const rows = presetList.map((item) => ({
+          id: nextId++,
+          type: item.type,
+          label: item.label,
+          cents: item.cents
+        }));
+        const statusMsg = recordUndo ? (titleText ? `${titleText} cargado` : 'Hoja vaciada') : '';
+        applySnapshot({ title: titleText, rows }, statusMsg);
+      }
+
+      resetExampleBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        loadPreset(SCANNED_EXAMPLE, 'Cálculo mensual', true);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        const hadContent = ledgerList.children.length > 0 || sheetTitleInput.value.trim() !== '';
+        if (!hadContent) return;
+        loadPreset([], '', true);
+        showUndoToast('Hoja vaciada');
+      });
+
+      /* ========================================================================
+         12b. JSON EXPORT & IMPORT (Download .json / File Picker / Drag-Drop File)
+         ======================================================================== */
+      function slugifyFilename(title) {
+        const clean = (title || 'calculo')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        return (clean || 'calculo') + '.json';
+      }
+
+      function serializeRowsForExport(rowsList) {
+        return rowsList.map((d) => {
+          if (d.type === 'subtotal' || d.type === 'balance') {
+            return {
+              type: d.type,
+              label: d.label
+            };
+          }
+          return {
+            type: d.type,
+            label: d.label,
+            amount: Number((d.cents / 100).toFixed(2))
+          };
+        });
+      }
+
+      function buildExportPayload() {
+        syncActiveDocFromLiveDOM();
+        const activeDoc = getActiveDoc();
+        const activeIdx = activeDoc ? documents.indexOf(activeDoc) : 0;
+        const activeTitle = activeDoc ? (activeDoc.title.trim() || `Doc ${activeIdx + 1}`) : 'Cálculo';
+        const activeRows = activeDoc ? serializeRowsForExport(activeDoc.rows) : [];
+
+        if (documents.length <= 1) {
+          return {
+            app: 'spender',
+            version: 2,
+            title: activeTitle,
+            colorIndex: activeDoc?.colorIndex ?? 0,
+            rows: activeRows
+          };
+        }
+
+        return {
+          app: 'spender',
+          version: 2,
+          activeDocIndex: Math.max(0, activeIdx),
+          title: activeTitle,
+          rows: activeRows,
+          docs: documents.map((doc, idx) => ({
+            title: doc.title.trim() || `Doc ${idx + 1}`,
+            colorIndex: doc.colorIndex,
+            rows: serializeRowsForExport(doc.rows)
+          }))
+        };
+      }
+
+      function exportToJsonFile() {
+        // Ensure any in-progress focused amount input commits cleanly before exporting
+        if (document.activeElement instanceof HTMLInputElement && document.activeElement.classList.contains('amount-input')) {
+          document.activeElement.blur();
+        }
+        const payload = buildExportPayload();
+        const filename = documents.length > 1
+          ? slugifyFilename('spender-documentos')
+          : slugifyFilename(payload.title);
+        const jsonText = JSON.stringify(payload, null, 2) + '\n';
+        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast(`JSON exportado (${filename})`, { showUndo: false, duration: 3600 });
+        announcePolite(`Archivo JSON ${filename} exportado`);
+      }
+
+      function normalizeImportedType(rawType, rawAmount) {
+        if (typeof rawType === 'string') {
+          const t = rawType.trim().toLowerCase();
+          if (t === 'income' || t === 'ingreso' || t === '+') return 'income';
+          if (t === 'expense' || t === 'gasto' || t === '-' || t === '−') return 'expense';
+          if (t === 'neutral' || t === 'neutro' || t === 'zero' || t === '0') return 'neutral';
+          if (t === 'subtotal' || t === '=') return 'subtotal';
+          if (t === 'balance' || t === '==') return 'balance';
+        }
+        if (typeof rawAmount === 'number' && rawAmount < 0) return 'expense';
+        return null;
+      }
+
+      function normalizeImportedRows(rawRows, docLabelPrefix = '') {
+        return rawRows.map((item, idx) => {
+          if (!item || typeof item !== 'object') {
+            throw new Error(`La fila ${idx + 1}${docLabelPrefix} no es un objeto válido.`);
+          }
+          const type = normalizeImportedType(item.type, item.amount);
+          if (!type) {
+            throw new Error(`Tipo de nodo desconocido en la fila ${idx + 1}${docLabelPrefix}.`);
+          }
+          const label = typeof item.label === 'string' ? item.label : '';
+          let cents = 0;
+
+          if (isEntryType(type)) {
+            if (typeof item.amount === 'number' && Number.isFinite(item.amount)) {
+              cents = Math.round(Math.abs(item.amount) * 100);
+            } else if (typeof item.amount === 'string') {
+              const p = parseUserAmount(item.amount);
+              if (!p.valid) throw new Error(`Importe no válido en la fila ${idx + 1}${docLabelPrefix}.`);
+              cents = p.cents;
+            } else if (typeof item.cents === 'number' && Number.isFinite(item.cents)) {
+              cents = Math.round(Math.abs(item.cents));
+            }
+          }
+
+          return {
+            id: nextId++,
+            type,
+            label,
+            cents
+          };
+        });
+      }
+
+      function parseImportedJson(jsonText, fallbackTitle = 'Cálculo importado') {
+        let parsed;
+        try {
+          parsed = JSON.parse(jsonText);
+        } catch {
+          throw new Error('El archivo no contiene un JSON válido.');
+        }
+
+        // Multi-document workspace JSON
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.docs) && parsed.docs.length > 0) {
+          const docs = parsed.docs.map((rawDoc, dIdx) => {
+            if (!rawDoc || typeof rawDoc !== 'object' || !Array.isArray(rawDoc.rows)) {
+              throw new Error(`El documento ${dIdx + 1} no contiene una lista "rows" válida.`);
+            }
+            const docTitle = typeof rawDoc.title === 'string' ? rawDoc.title.trim() : `Doc ${dIdx + 1}`;
+            const colorIndex = typeof rawDoc.colorIndex === 'number'
+              ? ((Math.round(rawDoc.colorIndex) % PASTEL_TAB_BGS.length) + PASTEL_TAB_BGS.length) % PASTEL_TAB_BGS.length
+              : (dIdx % PASTEL_TAB_BGS.length);
+            return {
+              title: docTitle,
+              colorIndex,
+              rows: normalizeImportedRows(rawDoc.rows, ` (${docTitle || `Doc ${dIdx + 1}`})`)
+            };
+          });
+          const activeDocIndex = typeof parsed.activeDocIndex === 'number'
+            ? Math.max(0, Math.min(docs.length - 1, Math.round(parsed.activeDocIndex)))
+            : 0;
+          return { kind: 'multi', docs, activeDocIndex };
+        }
+
+        // Single-document JSON
+        const rawRows = Array.isArray(parsed)
+          ? parsed
+          : (parsed && typeof parsed === 'object' && Array.isArray(parsed.rows) ? parsed.rows : null);
+
+        if (!rawRows) {
+          throw new Error('Se esperaba un objeto con "rows", "docs" o una lista de filas.');
+        }
+
+        const title = (!Array.isArray(parsed) && typeof parsed.title === 'string' && parsed.title.trim())
+          ? parsed.title.trim()
+          : fallbackTitle;
+
+        const colorIndex = (!Array.isArray(parsed) && typeof parsed.colorIndex === 'number')
+          ? ((Math.round(parsed.colorIndex) % PASTEL_TAB_BGS.length) + PASTEL_TAB_BGS.length) % PASTEL_TAB_BGS.length
+          : undefined;
+
+        return {
+          kind: 'single',
+          title,
+          colorIndex,
+          rows: normalizeImportedRows(rawRows)
+        };
+      }
+
+      async function importFromJsonFile(file) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const baseName = file.name.replace(/\.json$/i, '') || 'Cálculo importado';
+          const imported = parseImportedJson(text, baseName);
+
+          if (imported.kind === 'multi') {
+            syncActiveDocFromLiveDOM();
+            const prevDocsSnapshot = documents.map((d) => ({
+              ...d,
+              rows: d.rows.map((r) => ({ ...r })),
+              undoStack: [...(d.undoStack || [])],
+              redoStack: [...(d.redoStack || [])]
+            }));
+            const prevActiveId = activeDocId;
+
+            documents = imported.docs.map((d) => ({
+              id: `doc-${nextDocSeq++}`,
+              title: d.title,
+              colorIndex: d.colorIndex,
+              rows: d.rows,
+              undoStack: [],
+              redoStack: []
+            }));
+            const activeTarget = documents[imported.activeDocIndex] || documents[0];
+            activeDocId = activeTarget.id;
+            undoStack.length = 0;
+            redoStack.length = 0;
+            sheetTitleInput.value = activeTarget.title;
+            renderDocTabs();
+            applySnapshot({ title: activeTarget.title, rows: activeTarget.rows }, `Importados ${documents.length} documentos`, { animate: false });
+            saveStateToStorage();
+
+            showUndoToast(`Importados ${documents.length} documentos de "${file.name}"`, () => {
+              documents = prevDocsSnapshot;
+              activeDocId = prevActiveId;
+              const restoredActive = getActiveDoc();
+              undoStack.length = 0;
+              redoStack.length = 0;
+              if (restoredActive) {
+                undoStack.push(...(restoredActive.undoStack || []));
+                redoStack.push(...(restoredActive.redoStack || []));
+                sheetTitleInput.value = restoredActive.title || '';
+                renderDocTabs();
+                applySnapshot({ title: restoredActive.title || '', rows: restoredActive.rows || [] }, 'Importación deshecha', { animate: false });
+              }
+              saveStateToStorage();
+            });
+          } else {
+            const currentIsEmpty = ledgerList.children.length === 0 && sheetTitleInput.value.trim() === '';
+            if (currentIsEmpty) {
+              pushHistory();
+              if (typeof imported.colorIndex === 'number') {
+                const activeDoc = getActiveDoc();
+                if (activeDoc) activeDoc.colorIndex = imported.colorIndex;
+                renderDocTabs();
+              }
+              applySnapshot({ title: imported.title, rows: imported.rows }, `JSON importado: ${imported.rows.length} filas`);
+              showUndoToast(`Importadas ${imported.rows.length} filas de "${file.name}"`);
+            } else {
+              const prevActiveId = activeDocId;
+              const createdDoc = addNewDocument({
+                title: imported.title,
+                rows: imported.rows,
+                colorIndex: imported.colorIndex,
+                focusTitle: false
+              });
+              showUndoToast(`Importado en nueva pestaña "${createdDoc.title}"`, () => {
+                documents = documents.filter((d) => d.id !== createdDoc.id);
+                activeDocId = prevActiveId;
+                const restored = getActiveDoc();
+                if (restored) {
+                  undoStack.length = 0;
+                  redoStack.length = 0;
+                  undoStack.push(...(restored.undoStack || []));
+                  redoStack.push(...(restored.redoStack || []));
+                  sheetTitleInput.value = restored.title || '';
+                  renderDocTabs();
+                  applySnapshot({ title: restored.title || '', rows: restored.rows || [] }, 'Importación deshecha', { animate: false });
+                  saveStateToStorage();
+                }
+              });
+            }
+          }
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'No se pudo importar el JSON.';
+          showToast(`Error al importar: ${msg}`, { showUndo: false, tone: 'error', duration: 5500 });
+          announcePolite(`Error al importar JSON: ${msg}`);
+        }
+      }
+
+      exportJsonBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        exportToJsonFile();
+      });
+
+      importJsonBtn.addEventListener('click', () => {
+        setMobileMenuOpen(false);
+        importJsonInput.value = '';
+        importJsonInput.click();
+      });
+
+      importJsonInput.addEventListener('change', () => {
+        const file = importJsonInput.files?.[0];
+        if (file) importFromJsonFile(file);
+        importJsonInput.value = '';
+      });
+
+      // Allow dropping a .json file from OS Finder/Explorer anywhere onto the app
+      let fileDragDepth = 0;
+      const isFileDrag = (e) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+
+      window.addEventListener('dragenter', (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        fileDragDepth++;
+        appFrame.classList.add('is-file-dragover');
+      });
+
+      window.addEventListener('dragover', (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        if (!isFileDrag(e)) return;
+        fileDragDepth = Math.max(0, fileDragDepth - 1);
+        if (fileDragDepth === 0) appFrame.classList.remove('is-file-dragover');
+      });
+
+      window.addEventListener('drop', (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        fileDragDepth = 0;
+        appFrame.classList.remove('is-file-dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) importFromJsonFile(file);
+      });
+
+      /* ========================================================================
+         13. INITIAL BOOTSTRAP & LOCALSTORAGE HYDRATION (v1 & v2 Multi-Doc)
+         ======================================================================== */
+      const VALID_NODE_TYPES = new Set(['income', 'expense', 'neutral', 'subtotal', 'balance']);
+
+      function sanitizeStoredRows(rawRows) {
+        if (!Array.isArray(rawRows)) return [];
+        const rows = [];
+        for (const item of rawRows) {
+          if (!item || typeof item !== 'object' || !VALID_NODE_TYPES.has(item.type)) continue;
+          const label = typeof item.label === 'string' ? item.label : '';
+          const cents = typeof item.cents === 'number' && Number.isFinite(item.cents)
+            ? Math.max(0, Math.round(item.cents))
+            : 0;
+          rows.push({ id: nextId++, type: item.type, label, cents });
+        }
+        return rows;
+      }
+
+      function applyStoredStateObject(stored) {
+        if (!stored || typeof stored !== 'object') return false;
+        if (stored.style === 'nodes' || stored.style === 'notebook') {
+          setVisualStyle(stored.style);
+        }
+        if (stored.theme === 'dark' || stored.theme === 'light') {
+          selectTheme(stored.theme);
+        }
+
+        const nextDocs = [];
+        if (Array.isArray(stored.docs) && stored.docs.length > 0) {
+          stored.docs.forEach((rawDoc, idx) => {
+            if (!rawDoc || typeof rawDoc !== 'object') return;
+            const id = typeof rawDoc.id === 'string' && rawDoc.id ? rawDoc.id : `doc-${nextDocSeq++}`;
+            const numMatch = /^doc-(\d+)$/.exec(id);
+            if (numMatch && Number(numMatch[1]) >= nextDocSeq) {
+              nextDocSeq = Number(numMatch[1]) + 1;
+            }
+            const colorIndex = typeof rawDoc.colorIndex === 'number'
+              ? ((Math.round(rawDoc.colorIndex) % PASTEL_TAB_BGS.length) + PASTEL_TAB_BGS.length) % PASTEL_TAB_BGS.length
+              : (idx % PASTEL_TAB_BGS.length);
+            nextDocs.push({
+              id,
+              title: typeof rawDoc.title === 'string' ? rawDoc.title : '',
+              colorIndex,
+              rows: sanitizeStoredRows(rawDoc.rows),
+              undoStack: [],
+              redoStack: []
+            });
+          });
+        } else if (Array.isArray(stored.rows) || typeof stored.title === 'string') {
+          // Seamless migration from single-document v1 localStorage state
+          nextDocs.push({
+            id: `doc-${nextDocSeq++}`,
+            title: typeof stored.title === 'string' ? stored.title : '',
+            colorIndex: 0,
+            rows: sanitizeStoredRows(stored.rows),
+            undoStack: [],
+            redoStack: []
+          });
+        }
+
+        if (nextDocs.length === 0) return false;
+
+        documents = nextDocs;
+        const targetActive = documents.find((d) => d.id === stored.activeDocId) || documents[0];
+        activeDocId = targetActive.id;
+        undoStack.length = 0;
+        redoStack.length = 0;
+
+        sheetTitleInput.value = targetActive.title;
+        renderDocTabs();
+        applySnapshot({ title: targetActive.title, rows: targetActive.rows }, '', { animate: false });
+        return true;
+      }
+
+      function hydrateFromStorage() {
+        isHydrating = true;
+        syncThemeButtons();
+        let restored = false;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            restored = applyStoredStateObject(JSON.parse(raw));
+          }
+        } catch {
+          restored = false;
+        }
+        if (!restored) {
+          documents = [{
+            id: `doc-${nextDocSeq++}`,
+            title: '',
+            colorIndex: 0,
+            rows: [],
+            undoStack: [],
+            redoStack: []
+          }];
+          activeDocId = documents[0].id;
+          undoStack.length = 0;
+          redoStack.length = 0;
+          sheetTitleInput.value = '';
+          renderDocTabs();
+          applySnapshot({ title: '', rows: [] }, '', { animate: false });
+        }
+        isHydrating = false;
+      }
+
+      window.addEventListener('pagehide', saveStateToStorage);
+
+      window.addEventListener('storage', (e) => {
+        if (e.key !== STORAGE_KEY || !e.newValue) return;
+        try {
+          isHydrating = true;
+          applyStoredStateObject(JSON.parse(e.newValue));
+        } catch {
+          // Ignore invalid cross-tab state
+        } finally {
+          isHydrating = false;
+        }
+      });
+
+      const horizontalTabsQuery = window.matchMedia('(max-width: 980px)');
+      const syncTablistOrientation = () => {
+        docTabsList.setAttribute('aria-orientation', horizontalTabsQuery.matches ? 'horizontal' : 'vertical');
+      };
+      horizontalTabsQuery.addEventListener('change', syncTablistOrientation);
+      syncTablistOrientation();
+
+      hydrateFromStorage();
+    })();
+  </script>
+</body>
+</html>
