@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
@@ -10,7 +11,7 @@
       if (_s && (_s.theme === 'dark' || _s.theme === 'light')) {
         document.querySelector('meta[name="color-scheme"]').content = _s.theme;
       }
-    } catch {}
+    } catch { }
   </script>
   <title>Spender — Cálculo de Ingresos y Gastos por Nodos</title>
   <style>
@@ -199,6 +200,7 @@
       --shadow-lifted: var(--shadow-lifted-d);
       --dot-color: var(--dot-color-d);
     }
+
     :root:has(> head > meta[name="color-scheme"][content="light"]) {
       color-scheme: light;
       --shadow-sheet: var(--shadow-sheet-l);
@@ -246,7 +248,9 @@
     /* ==========================================================================
        2. BASE & RESET
        ========================================================================== */
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
 
@@ -354,18 +358,58 @@
     }
 
     /* 8-Color Curated Pastel Stationery Palette */
-    .doc-tab-item[data-color="0"] { --tab-bg: #cfe7fb; --tab-border: #9bc3e8; --tab-ink: #193855; }
-    .doc-tab-item[data-color="1"] { --tab-bg: #cbf0d9; --tab-border: #93d6ae; --tab-ink: #153c26; }
-    .doc-tab-item[data-color="2"] { --tab-bg: #fde0c4; --tab-border: #ebb684; --tab-ink: #4c270a; }
-    .doc-tab-item[data-color="3"] { --tab-bg: #e0d4fc; --tab-border: #b8a3ee; --tab-ink: #2c1b57; }
-    .doc-tab-item[data-color="4"] { --tab-bg: #fbd2de; --tab-border: #eca0b7; --tab-ink: #4e1728; }
-    .doc-tab-item[data-color="5"] { --tab-bg: #fdf0b8; --tab-border: #e5cd70; --tab-ink: #463707; }
-    .doc-tab-item[data-color="6"] { --tab-bg: #c6eef0; --tab-border: #8dd2d6; --tab-ink: #113b3e; }
-    .doc-tab-item[data-color="7"] { --tab-bg: #f5d3f0; --tab-border: #dfa2d6; --tab-ink: #451840; }
+    .doc-tab-item[data-color="0"] {
+      --tab-bg: #cfe7fb;
+      --tab-border: #9bc3e8;
+      --tab-ink: #193855;
+    }
+
+    .doc-tab-item[data-color="1"] {
+      --tab-bg: #cbf0d9;
+      --tab-border: #93d6ae;
+      --tab-ink: #153c26;
+    }
+
+    .doc-tab-item[data-color="2"] {
+      --tab-bg: #fde0c4;
+      --tab-border: #ebb684;
+      --tab-ink: #4c270a;
+    }
+
+    .doc-tab-item[data-color="3"] {
+      --tab-bg: #e0d4fc;
+      --tab-border: #b8a3ee;
+      --tab-ink: #2c1b57;
+    }
+
+    .doc-tab-item[data-color="4"] {
+      --tab-bg: #fbd2de;
+      --tab-border: #eca0b7;
+      --tab-ink: #4e1728;
+    }
+
+    .doc-tab-item[data-color="5"] {
+      --tab-bg: #fdf0b8;
+      --tab-border: #e5cd70;
+      --tab-ink: #463707;
+    }
+
+    .doc-tab-item[data-color="6"] {
+      --tab-bg: #c6eef0;
+      --tab-border: #8dd2d6;
+      --tab-ink: #113b3e;
+    }
+
+    .doc-tab-item[data-color="7"] {
+      --tab-bg: #f5d3f0;
+      --tab-border: #dfa2d6;
+      --tab-ink: #451840;
+    }
 
     :root:has(> head > meta[name="color-scheme"][content="dark"]) .doc-tab-item {
       filter: brightness(0.90) saturate(0.92);
     }
+
     :root:has(> head > meta[name="color-scheme"][content="dark"]) .doc-tab-item[data-active="true"] {
       filter: brightness(0.97) saturate(0.96);
     }
@@ -614,6 +658,7 @@
     .palette-node[data-node-type="income"] {
       border-color: var(--green-border);
     }
+
     .palette-node[data-node-type="income"] .palette-sym {
       background-color: var(--green-soft);
       color: var(--green-ink);
@@ -622,6 +667,7 @@
     .palette-node[data-node-type="expense"] {
       border-color: var(--red-border);
     }
+
     .palette-node[data-node-type="expense"] .palette-sym {
       background-color: var(--red-soft);
       color: var(--red-ink);
@@ -631,6 +677,7 @@
       border-color: var(--neutral-border);
       border-style: dashed;
     }
+
     .palette-node[data-node-type="neutral"] .palette-sym {
       background-color: var(--neutral-soft);
       color: var(--neutral-ink);
@@ -645,6 +692,7 @@
       border-width: 2px;
       border-color: var(--border-node-strong);
     }
+
     .palette-node[data-node-type="balance"] .palette-sym {
       background-color: rgba(128, 128, 128, 0.18);
       color: var(--text-main);
@@ -654,6 +702,7 @@
     .palette-node[data-node-type="note"] {
       border-color: var(--note-border);
     }
+
     .palette-node[data-node-type="note"] .palette-sym {
       background-color: var(--note-bg);
       color: var(--note-ink);
@@ -946,8 +995,13 @@
     }
 
     @media (forced-colors: active) {
-      .ledger-list[data-drop]::before { border-color: Highlight; }
-      .ledger-list[data-drop]::after { background-color: Highlight; }
+      .ledger-list[data-drop]::before {
+        border-color: Highlight;
+      }
+
+      .ledger-list[data-drop]::after {
+        background-color: Highlight;
+      }
     }
 
     /* ==========================================================================
@@ -956,7 +1010,7 @@
     .ledger-row {
       position: relative;
       display: grid;
-      grid-template-columns: 28px minmax(0, 1fr) var(--calc-col-width) 58px;
+      grid-template-columns: 28px minmax(0, 1fr) var(--calc-col-width) 86px;
       align-items: center;
       gap: 10px;
       padding: 2px 4px;
@@ -1003,7 +1057,7 @@
       content: "Fuera del balance";
       position: absolute;
       top: -17px;
-      right: 68px;
+      right: 96px;
       width: var(--calc-col-width);
       text-align: center;
       font-size: 0.68rem;
@@ -1018,9 +1072,11 @@
     .ledger-row.is-after-balance {
       opacity: 0.72;
     }
+
     .ledger-row.is-after-balance .node-box {
       border-style: dashed;
     }
+
     .ledger-row.is-after-balance:hover,
     .ledger-row.is-after-balance:focus-within {
       opacity: 0.96;
@@ -1056,7 +1112,8 @@
     }
 
     .drag-handle:focus-visible {
-      outline: none; /* Row itself shows the outer focus ring */
+      outline: none;
+      /* Row itself shows the outer focus ring */
     }
 
     .drag-handle[aria-pressed="true"] {
@@ -1128,6 +1185,7 @@
       opacity: 0;
       transition: opacity 130ms ease;
     }
+
     .ledger-row[data-type="subtotal"]:is(:hover, :focus-within) .concept-input::placeholder {
       opacity: 0.6;
     }
@@ -1198,9 +1256,11 @@
     .ledger-row[data-type="income"] .node-box {
       border-color: var(--green-border);
     }
+
     .ledger-row[data-type="expense"] .node-box {
       border-color: var(--red-border);
     }
+
     .ledger-row[data-type="neutral"] .node-box {
       border-color: var(--neutral-border);
       border-style: dashed;
@@ -1238,7 +1298,8 @@
       background-color: var(--bg-balance);
       border: 2px solid var(--green-border);
       min-height: 44px;
-      padding-right: 13.5px; /* Compensate 0.5px thicker border so right digit edge stays 100% aligned */
+      padding-right: 13.5px;
+      /* Compensate 0.5px thicker border so right digit edge stays 100% aligned */
     }
 
     .ledger-row[data-type="balance"][data-negative="true"] .node-box {
@@ -1312,6 +1373,7 @@
       background-color: var(--green-soft);
       color: var(--green-ink);
     }
+
     .ledger-row[data-type="income"] .op-btn:hover {
       background-color: rgba(22, 124, 60, 0.22);
     }
@@ -1320,6 +1382,7 @@
       background-color: var(--red-soft);
       color: var(--red-ink);
     }
+
     .ledger-row[data-type="expense"] .op-btn:hover {
       background-color: rgba(190, 18, 60, 0.20);
     }
@@ -1328,6 +1391,7 @@
       background-color: var(--neutral-soft);
       color: var(--neutral-ink);
     }
+
     .ledger-row[data-type="neutral"] .op-btn:hover {
       background-color: rgba(100, 116, 139, 0.24);
     }
@@ -1336,6 +1400,7 @@
       background-color: transparent;
       font-size: 1.15rem;
     }
+
     .app-frame[data-style="notebook"] .op-btn:hover {
       background-color: rgba(128, 128, 128, 0.14);
     }
@@ -1516,9 +1581,17 @@
 
     /* Pulse feedback when a Subtotal or Balance changes value */
     @keyframes total-pulse {
-      0% { filter: brightness(1); }
-      35% { scale: 1.03; }
-      100% { scale: 1; }
+      0% {
+        filter: brightness(1);
+      }
+
+      35% {
+        scale: 1.03;
+      }
+
+      100% {
+        scale: 1;
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -1632,8 +1705,13 @@
     }
 
     /* Rendered Markdown Typography inside .note-preview */
-    .note-preview > :first-child { margin-top: 0; }
-    .note-preview > :last-child { margin-bottom: 0; }
+    .note-preview> :first-child {
+      margin-top: 0;
+    }
+
+    .note-preview> :last-child {
+      margin-bottom: 0;
+    }
 
     .note-preview .md-p {
       margin: 0 0 6px;
@@ -1649,10 +1727,23 @@
       margin: 8px 0 4px;
       color: var(--text-main);
     }
-    .note-preview .md-h1 { font-size: 1.08rem; }
-    .note-preview .md-h2 { font-size: 1.0rem; }
-    .note-preview .md-h3 { font-size: 0.94rem; }
-    .note-preview .md-h4 { font-size: 0.89rem; color: var(--text-label); }
+
+    .note-preview .md-h1 {
+      font-size: 1.08rem;
+    }
+
+    .note-preview .md-h2 {
+      font-size: 1.0rem;
+    }
+
+    .note-preview .md-h3 {
+      font-size: 0.94rem;
+    }
+
+    .note-preview .md-h4 {
+      font-size: 0.89rem;
+      color: var(--text-label);
+    }
 
     .note-preview .md-ul,
     .note-preview .md-ol {
@@ -1686,7 +1777,7 @@
       transform: translateY(1.5px);
     }
 
-    .note-preview .md-task-cb:checked + span {
+    .note-preview .md-task-cb:checked+span {
       text-decoration: line-through;
       color: var(--text-muted);
     }
@@ -1880,6 +1971,68 @@
       padding: 5px 10px;
       border-radius: 7px;
       cursor: pointer;
+    }
+
+    /* 7h. Row Highlight */
+    .ledger-row[data-type="income"] {
+      --hl-bg: var(--green-soft);
+      --hl-ink: var(--green-ink);
+      --hl-border: var(--green-border);
+    }
+
+    .ledger-row[data-type="expense"] {
+      --hl-bg: var(--red-soft);
+      --hl-ink: var(--red-ink);
+      --hl-border: var(--red-border);
+    }
+
+    .ledger-row[data-type="neutral"] {
+      --hl-bg: var(--neutral-soft);
+      --hl-ink: var(--neutral-ink);
+      --hl-border: var(--neutral-border);
+    }
+
+    .ledger-row:is([data-type="subtotal"], [data-type="balance"]) {
+      --hl-bg: var(--green-soft);
+      --hl-ink: var(--green-ink);
+      --hl-border: var(--green-border);
+    }
+
+    .ledger-row:is([data-type="subtotal"], [data-type="balance"])[data-negative="true"] {
+      --hl-bg: var(--red-soft);
+      --hl-ink: var(--red-ink);
+      --hl-border: var(--red-border);
+    }
+
+    .ledger-row.is-highlighted {
+      background-color: var(--hl-bg);
+      box-shadow: inset 3.5px 0 0 var(--hl-ink);
+    }
+
+    .ledger-row.is-highlighted:hover {
+      background-color: var(--hl-bg);
+      filter: brightness(0.985);
+    }
+
+    .ledger-row.is-highlighted .row-actions {
+      opacity: 1;
+    }
+
+    .ledger-row.is-highlighted .row-actions .row-action-btn:not(.highlight-btn) {
+      opacity: 0;
+    }
+
+    .ledger-row.is-highlighted:is(:hover, :focus-within) .row-actions .row-action-btn:not(.highlight-btn) {
+      opacity: 1;
+    }
+
+    .row-action-btn.highlight-btn[aria-pressed="true"] {
+      color: var(--hl-ink);
+      background-color: rgba(255, 255, 255, 0.45);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .row-action-btn.highlight-btn[aria-pressed="true"] {
+      background-color: rgba(0, 0, 0, 0.28);
     }
 
     /* ==========================================================================
@@ -2102,12 +2255,12 @@
       }
 
       .ledger-row {
-        grid-template-columns: 24px minmax(0, 1fr) var(--calc-col-width) 30px;
+        grid-template-columns: 24px minmax(0, 1fr) var(--calc-col-width) 56px;
         gap: 6px;
       }
 
       .ledger-row.is-first-after-balance::before {
-        right: 36px;
+        right: 62px;
       }
 
       .dup-btn {
@@ -2131,13 +2284,13 @@
       }
 
       .ledger-row {
-        grid-template-columns: 22px minmax(0, 1fr) var(--calc-col-width) 26px;
+        grid-template-columns: 22px minmax(0, 1fr) var(--calc-col-width) 50px;
         gap: 4px;
         padding: 2px;
       }
 
       .ledger-row.is-first-after-balance::before {
-        right: 30px;
+        right: 54px;
       }
 
       .node-box {
@@ -2176,14 +2329,17 @@
       .toolbox {
         padding: 6px 6px;
       }
+
       .palette-list,
       .mobile-actions-cluster {
         gap: 3px;
       }
+
       .palette-node {
         min-width: 29px;
         height: 34px;
       }
+
       .mobile-icon-btn {
         width: 30px;
         height: 34px;
@@ -2191,7 +2347,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
+
+      *,
+      *::before,
+      *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
@@ -2316,166 +2475,188 @@
       .amount-input::placeholder {
         color: transparent !important;
       }
+
+      .ledger-row.is-highlighted {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="notebook-stage">
     <div class="app-frame" id="app-frame" data-style="notebook">
-    <!-- LEFT SIDEBAR: Draggable & Clickable Node Types -->
-    <aside class="toolbox" aria-label="Paleta de nodos contables">
-      <div class="toolbox-sticky">
-        <div class="brand-header">
-          <h1 class="brand-title">
-            <span class="brand-dot" aria-hidden="true"></span>
-            Spender
-          </h1>
-        </div>
-        <p class="toolbox-hint">Arrastra un nodo al cálculo o haz clic para añadirlo. Reordena cualquier fila libremente.</p>
+      <!-- LEFT SIDEBAR: Draggable & Clickable Node Types -->
+      <aside class="toolbox" aria-label="Paleta de nodos contables">
+        <div class="toolbox-sticky">
+          <div class="brand-header">
+            <h1 class="brand-title">
+              <span class="brand-dot" aria-hidden="true"></span>
+              Spender
+            </h1>
+          </div>
+          <p class="toolbox-hint">Arrastra un nodo al cálculo o haz clic para añadirlo. Reordena cualquier fila
+            libremente.</p>
 
-        <div class="palette-list" role="group" aria-label="Añadir nodo al cálculo">
-          <button type="button" class="palette-node" data-node-type="income" aria-label="Añadir Ingreso" title="Añadir Ingreso (Atajo: tecla +) · O arrastra a una posición">
-            <span class="palette-node-label">
-              <span class="palette-sym" aria-hidden="true">+</span>
-              <span class="palette-text">Ingreso</span>
-            </span>
-            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
-          </button>
+          <div class="palette-list" role="group" aria-label="Añadir nodo al cálculo">
+            <button type="button" class="palette-node" data-node-type="income" aria-label="Añadir Ingreso"
+              title="Añadir Ingreso (Atajo: tecla +) · O arrastra a una posición">
+              <span class="palette-node-label">
+                <span class="palette-sym" aria-hidden="true">+</span>
+                <span class="palette-text">Ingreso</span>
+              </span>
+              <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+            </button>
 
-          <button type="button" class="palette-node" data-node-type="expense" aria-label="Añadir Gasto" title="Añadir Gasto (Atajo: tecla -) · O arrastra a una posición">
-            <span class="palette-node-label">
-              <span class="palette-sym" aria-hidden="true">−</span>
-              <span class="palette-text">Gasto</span>
-            </span>
-            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
-          </button>
+            <button type="button" class="palette-node" data-node-type="expense" aria-label="Añadir Gasto"
+              title="Añadir Gasto (Atajo: tecla -) · O arrastra a una posición">
+              <span class="palette-node-label">
+                <span class="palette-sym" aria-hidden="true">−</span>
+                <span class="palette-text">Gasto</span>
+              </span>
+              <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+            </button>
 
-          <button type="button" class="palette-node" data-node-type="neutral" aria-label="Añadir Neutro (0)" title="Añadir nodo Neutro que no altera el cálculo (Atajo: tecla 0) · O arrastra a una posición">
-            <span class="palette-node-label">
-              <span class="palette-sym" aria-hidden="true">0</span>
-              <span class="palette-text">Neutro</span>
-            </span>
-            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
-          </button>
+            <button type="button" class="palette-node" data-node-type="neutral" aria-label="Añadir Neutro (0)"
+              title="Añadir nodo Neutro que no altera el cálculo (Atajo: tecla 0) · O arrastra a una posición">
+              <span class="palette-node-label">
+                <span class="palette-sym" aria-hidden="true">0</span>
+                <span class="palette-text">Neutro</span>
+              </span>
+              <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+            </button>
 
-          <button type="button" class="palette-node" data-node-type="subtotal" aria-label="Añadir Subtotal" title="Añadir Subtotal (Atajo: tecla =) · O arrastra a una posición">
-            <span class="palette-node-label">
-              <span class="palette-sym" aria-hidden="true">=</span>
-              <span class="palette-text">Subtotal</span>
-            </span>
-            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
-          </button>
+            <button type="button" class="palette-node" data-node-type="subtotal" aria-label="Añadir Subtotal"
+              title="Añadir Subtotal (Atajo: tecla =) · O arrastra a una posición">
+              <span class="palette-node-label">
+                <span class="palette-sym" aria-hidden="true">=</span>
+                <span class="palette-text">Subtotal</span>
+              </span>
+              <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+            </button>
 
-          <button type="button" class="palette-node" data-node-type="balance" aria-label="Añadir Balance" title="Clic para añadir Balance o arrastra a una posición">
-            <span class="palette-node-label">
-              <span class="palette-sym" aria-hidden="true">==</span>
-              <span class="palette-text">Balance</span>
-            </span>
-            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
-          </button>
+            <button type="button" class="palette-node" data-node-type="balance" aria-label="Añadir Balance"
+              title="Clic para añadir Balance o arrastra a una posición">
+              <span class="palette-node-label">
+                <span class="palette-sym" aria-hidden="true">==</span>
+                <span class="palette-text">Balance</span>
+              </span>
+              <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+            </button>
 
-          <button type="button" class="palette-node" data-node-type="note" aria-label="Añadir Nota Markdown" title="Añadir Nota con formato Markdown (Atajo: tecla N) · O arrastra a una posición">
-            <span class="palette-node-label">
-              <span class="palette-sym" aria-hidden="true">#</span>
-              <span class="palette-text">Nota</span>
-            </span>
-            <span class="palette-grip" aria-hidden="true">⋮⋮</span>
-          </button>
-        </div>
+            <button type="button" class="palette-node" data-node-type="note" aria-label="Añadir Nota Markdown"
+              title="Añadir Nota con formato Markdown (Atajo: tecla N) · O arrastra a una posición">
+              <span class="palette-node-label">
+                <span class="palette-sym" aria-hidden="true">#</span>
+                <span class="palette-text">Nota</span>
+              </span>
+              <span class="palette-grip" aria-hidden="true">⋮⋮</span>
+            </button>
+          </div>
 
-        <!-- Mobile single-row quick icon actions & dropdown trigger -->
-        <div class="mobile-actions-cluster">
-          <span class="mobile-bar-sep" aria-hidden="true"></span>
-          <button type="button" class="mobile-icon-btn" id="mobile-undo-btn" disabled aria-label="Deshacer" title="Deshacer">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 8h7a4 4 0 1 1 0 8H8"/>
-              <path d="M8 5L5 8l3 3"/>
-            </svg>
-          </button>
-          <button type="button" class="mobile-icon-btn" id="mobile-redo-btn" disabled aria-label="Rehacer" title="Rehacer">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 8H8a4 4 0 1 0 0 8h4"/>
-              <path d="M12 5l3 3-3 3"/>
-            </svg>
-          </button>
-          <button type="button" class="mobile-icon-btn" id="mobile-menu-btn" aria-label="Más opciones y acciones" aria-haspopup="true" aria-expanded="false" aria-controls="toolbox-footer-controls" title="Aspecto y acciones">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-              <circle cx="4.5" cy="10" r="1.3" fill="currentColor" stroke="none"/>
-              <circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none"/>
-              <circle cx="15.5" cy="10" r="1.3" fill="currentColor" stroke="none"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="toolbox-divider" aria-hidden="true"></div>
-
-        <div class="toolbox-footer-controls" id="toolbox-footer-controls">
-          <div class="control-group">
-            <span class="control-label">Aspecto</span>
-            <div class="segmented-row" role="group" aria-label="Estilo visual del cálculo">
-              <button type="button" class="seg-btn" id="style-nodes-btn" aria-pressed="false">Nodos</button>
-              <button type="button" class="seg-btn" id="style-notebook-btn" aria-pressed="true">Cuaderno</button>
-            </div>
-            <div class="segmented-row" role="group" aria-label="Tema de color">
-              <button type="button" class="seg-btn" id="theme-paper-btn" aria-pressed="true">Papel</button>
-              <button type="button" class="seg-btn" id="theme-dark-btn" aria-pressed="false">Oscuro</button>
-            </div>
+          <!-- Mobile single-row quick icon actions & dropdown trigger -->
+          <div class="mobile-actions-cluster">
+            <span class="mobile-bar-sep" aria-hidden="true"></span>
+            <button type="button" class="mobile-icon-btn" id="mobile-undo-btn" disabled aria-label="Deshacer"
+              title="Deshacer">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 8h7a4 4 0 1 1 0 8H8" />
+                <path d="M8 5L5 8l3 3" />
+              </svg>
+            </button>
+            <button type="button" class="mobile-icon-btn" id="mobile-redo-btn" disabled aria-label="Rehacer"
+              title="Rehacer">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 8H8a4 4 0 1 0 0 8h4" />
+                <path d="M12 5l3 3-3 3" />
+              </svg>
+            </button>
+            <button type="button" class="mobile-icon-btn" id="mobile-menu-btn" aria-label="Más opciones y acciones"
+              aria-haspopup="true" aria-expanded="false" aria-controls="toolbox-footer-controls"
+              title="Aspecto y acciones">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                aria-hidden="true">
+                <circle cx="4.5" cy="10" r="1.3" fill="currentColor" stroke="none" />
+                <circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none" />
+                <circle cx="15.5" cy="10" r="1.3" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
           </div>
 
           <div class="toolbox-divider" aria-hidden="true"></div>
 
-          <div class="control-group">
-            <span class="control-label">Acciones</span>
-            <div class="utility-grid">
-              <button type="button" class="util-btn mobile-hide-in-menu" id="undo-btn" disabled title="Deshacer (Ctrl/Cmd + Z)">↶ Deshacer</button>
-              <button type="button" class="util-btn mobile-hide-in-menu" id="redo-btn" disabled title="Rehacer (Ctrl/Cmd + Shift + Z)">↷ Rehacer</button>
-              <button type="button" class="util-btn" id="reset-example-btn" title="Cargar el cálculo de ejemplo escaneado">Ejemplo</button>
-              <button type="button" class="util-btn" id="clear-btn" title="Empezar un cálculo limpio">Nuevo</button>
+          <div class="toolbox-footer-controls" id="toolbox-footer-controls">
+            <div class="control-group">
+              <span class="control-label">Aspecto</span>
+              <div class="segmented-row" role="group" aria-label="Estilo visual del cálculo">
+                <button type="button" class="seg-btn" id="style-nodes-btn" aria-pressed="false">Nodos</button>
+                <button type="button" class="seg-btn" id="style-notebook-btn" aria-pressed="true">Cuaderno</button>
+              </div>
+              <div class="segmented-row" role="group" aria-label="Tema de color">
+                <button type="button" class="seg-btn" id="theme-paper-btn" aria-pressed="true">Papel</button>
+                <button type="button" class="seg-btn" id="theme-dark-btn" aria-pressed="false">Oscuro</button>
+              </div>
+            </div>
+
+            <div class="toolbox-divider" aria-hidden="true"></div>
+
+            <div class="control-group">
+              <span class="control-label">Acciones</span>
+              <div class="utility-grid">
+                <button type="button" class="util-btn mobile-hide-in-menu" id="undo-btn" disabled
+                  title="Deshacer (Ctrl/Cmd + Z)">↶ Deshacer</button>
+                <button type="button" class="util-btn mobile-hide-in-menu" id="redo-btn" disabled
+                  title="Rehacer (Ctrl/Cmd + Shift + Z)">↷ Rehacer</button>
+                <button type="button" class="util-btn" id="reset-example-btn"
+                  title="Cargar el cálculo de ejemplo escaneado">Ejemplo</button>
+                <button type="button" class="util-btn" id="clear-btn" title="Empezar un cálculo limpio">Nuevo</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Datos JSON</span>
+              <div class="utility-grid">
+                <button type="button" class="util-btn" id="export-json-btn"
+                  title="Descargar el cálculo actual como archivo .json">↓ Exportar</button>
+                <button type="button" class="util-btn" id="import-json-btn"
+                  title="Cargar un cálculo desde un archivo .json (o arrástralo a la ventana)">↑ Importar</button>
+              </div>
+              <input type="file" id="import-json-input" accept=".json,application/json" hidden>
             </div>
           </div>
 
-          <div class="control-group">
-            <span class="control-label">Datos JSON</span>
-            <div class="utility-grid">
-              <button type="button" class="util-btn" id="export-json-btn" title="Descargar el cálculo actual como archivo .json">↓ Exportar</button>
-              <button type="button" class="util-btn" id="import-json-btn" title="Cargar un cálculo desde un archivo .json (o arrástralo a la ventana)">↑ Importar</button>
-            </div>
-            <input type="file" id="import-json-input" accept=".json,application/json" hidden>
-          </div>
+          <p class="shortcuts-note">
+            Atajos: <kbd>+</kbd> ingreso · <kbd>−</kbd> gasto · <kbd>0</kbd> neutro · <kbd>=</kbd> subtotal ·
+            <kbd>N</kbd> nota · <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> mover · <kbd>Intro</kbd> confirmar.
+          </p>
+        </div>
+      </aside>
+
+      <!-- MAIN DOTTED SHEET: Vertical Arithmetic Node Ledger -->
+      <main class="canvas-area" id="canvas-area">
+        <div class="sheet-header">
+          <input type="text" class="sheet-title-input" id="sheet-title" value=""
+            aria-label="Título de la hoja de cálculo" placeholder="Título del cálculo…">
+          <div class="sheet-stats" id="sheet-stats" aria-live="off"></div>
         </div>
 
-        <p class="shortcuts-note">
-          Atajos: <kbd>+</kbd> ingreso · <kbd>−</kbd> gasto · <kbd>0</kbd> neutro · <kbd>=</kbd> subtotal · <kbd>N</kbd> nota · <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> mover · <kbd>Intro</kbd> confirmar.
-        </p>
-      </div>
-    </aside>
+        <ul class="ledger-list" id="ledger-list" aria-label="Filas del cálculo"></ul>
 
-    <!-- MAIN DOTTED SHEET: Vertical Arithmetic Node Ledger -->
-    <main class="canvas-area" id="canvas-area">
-      <div class="sheet-header">
-        <input
-          type="text"
-          class="sheet-title-input"
-          id="sheet-title"
-          value=""
-          aria-label="Título de la hoja de cálculo"
-          placeholder="Título del cálculo…"
-        >
-        <div class="sheet-stats" id="sheet-stats" aria-live="off"></div>
-      </div>
-
-      <ul class="ledger-list" id="ledger-list" aria-label="Filas del cálculo"></ul>
-
-      <div class="empty-state" id="empty-state">
-        <p>La hoja está vacía</p>
-        <span>Arrastra un nodo aquí, haz clic a la izquierda o pulsa <strong>+</strong>, <strong>−</strong>, <strong>0</strong>, <strong>=</strong> o <strong>N</strong>.</span>
-      </div>
-    </main>
+        <div class="empty-state" id="empty-state">
+          <p>La hoja está vacía</p>
+          <span>Arrastra un nodo aquí, haz clic a la izquierda o pulsa <strong>+</strong>, <strong>−</strong>,
+            <strong>0</strong>, <strong>=</strong> o <strong>N</strong>.</span>
+        </div>
+      </main>
     </div>
 
     <!-- RIGHT SEPARATOR TABS: Multi-Document Pastel Bookmarks -->
     <nav class="doc-tabs-rail" id="doc-tabs-rail" aria-label="Separadores de documentos">
-      <div class="doc-tabs-list" id="doc-tabs-list" role="tablist" aria-orientation="vertical" aria-label="Documentos"></div>
+      <div class="doc-tabs-list" id="doc-tabs-list" role="tablist" aria-orientation="vertical" aria-label="Documentos">
+      </div>
       <button type="button" class="doc-tab-add" id="add-doc-tab-btn" title="Crear nuevo documento (nueva pestaña)">
         <span aria-hidden="true">+</span>
         <span>Nuevo doc</span>
@@ -2500,27 +2681,27 @@
          1. INITIAL DATA (Exact Calculation from Scanned Notebook Image)
          ======================================================================== */
       const SCANNED_EXAMPLE = [
-        { type: 'income',   label: 'Ingresos',         cents: 549095 },
-        { type: 'income',   label: 'Saldo previo',     cents:  36116 },
-        { type: 'subtotal', label: '',                 cents:      0 }, // -> 5852,11 €
-        { type: 'expense',  label: 'Vane',             cents:  32100 },
-        { type: 'expense',  label: 'Ami',              cents:  37400 },
-        { type: 'expense',  label: 'Fabri',            cents:  32100 },
-        { type: 'subtotal', label: '',                 cents:      0 }, // -> 4836,11 €
-        { type: 'expense',  label: 'Super',            cents:  25000 },
-        { type: 'expense',  label: 'Navidad',          cents:  50000 },
-        { type: 'subtotal', label: '',                 cents:      0 }, // -> 4086,11 €
-        { type: 'expense',  label: 'Descubierto G',    cents:  64200 },
-        { type: 'expense',  label: 'Descubierto J',    cents:  48200 },
-        { type: 'subtotal', label: '',                 cents:      0 }, // -> 2962,11 €
-        { type: 'expense',  label: 'USD Amex AA',      cents:  83900 },
-        { type: 'expense',  label: 'USD Visa SJ',      cents:  27500 },
-        { type: 'subtotal', label: '',                 cents:      0 }, // -> 1848,11 €
-        { type: 'expense',  label: 'Adelanto Visa SG', cents:  77300 },
-        { type: 'subtotal', label: '',                 cents:      0 }, // -> 1075,11 €
-        { type: 'expense',  label: 'Parcial Visa SJ',  cents:  55000 },
-        { type: 'expense',  label: 'Parcial Amex SJ',  cents:  45000 },
-        { type: 'balance',  label: 'Balance',          cents:      0 }  // -> 75,11 €
+        { type: 'income', label: 'Ingresos', cents: 549095 },
+        { type: 'income', label: 'Saldo previo', cents: 36116 },
+        { type: 'subtotal', label: '', cents: 0 }, // -> 5852,11 €
+        { type: 'expense', label: 'Vane', cents: 32100 },
+        { type: 'expense', label: 'Ami', cents: 37400 },
+        { type: 'expense', label: 'Fabri', cents: 32100 },
+        { type: 'subtotal', label: '', cents: 0 }, // -> 4836,11 €
+        { type: 'expense', label: 'Super', cents: 25000 },
+        { type: 'expense', label: 'Navidad', cents: 50000 },
+        { type: 'subtotal', label: '', cents: 0 }, // -> 4086,11 €
+        { type: 'expense', label: 'Descubierto G', cents: 64200 },
+        { type: 'expense', label: 'Descubierto J', cents: 48200 },
+        { type: 'subtotal', label: '', cents: 0 }, // -> 2962,11 €
+        { type: 'expense', label: 'USD Amex AA', cents: 83900 },
+        { type: 'expense', label: 'USD Visa SJ', cents: 27500 },
+        { type: 'subtotal', label: '', cents: 0 }, // -> 1848,11 €
+        { type: 'expense', label: 'Adelanto Visa SG', cents: 77300 },
+        { type: 'subtotal', label: '', cents: 0 }, // -> 1075,11 €
+        { type: 'expense', label: 'Parcial Visa SJ', cents: 55000 },
+        { type: 'expense', label: 'Parcial Amex SJ', cents: 45000 },
+        { type: 'balance', label: 'Balance', cents: 0 }  // -> 75,11 €
       ];
 
       /* ========================================================================
@@ -2610,7 +2791,7 @@
         activeDoc.title = sheetTitleInput.value;
         activeDoc.rows = getOrderedIds().map((id) => {
           const d = rowDataMap.get(id);
-          return { id: d.id, type: d.type, label: d.label, cents: d.cents };
+          return { id: d.id, type: d.type, label: d.label, cents: d.cents, highlighted: Boolean(d.highlighted) };
         });
         activeDoc.undoStack = [...undoStack];
         activeDoc.redoStack = [...redoStack];
@@ -2634,7 +2815,7 @@
             activeDocId: activeDoc ? activeDoc.id : null,
             title: activeDoc ? activeDoc.title : '',
             rows: activeDoc
-              ? activeDoc.rows.map((r) => ({ type: r.type, label: r.label, cents: r.cents }))
+              ? activeDoc.rows.map((r) => ({ type: r.type, label: r.label, cents: r.cents, highlighted: Boolean(r.highlighted) }))
               : [],
             docs: documents.map((doc) => ({
               id: doc.id,
@@ -2643,7 +2824,8 @@
               rows: doc.rows.map((r) => ({
                 type: r.type,
                 label: r.label,
-                cents: r.cents
+                cents: r.cents,
+                highlighted: Boolean(r.highlighted)
               }))
             }))
           };
@@ -2826,7 +3008,7 @@
       function captureSnapshot() {
         const rows = getOrderedIds().map((id) => {
           const d = rowDataMap.get(id);
-          return { id: d.id, type: d.type, label: d.label, cents: d.cents };
+          return { id: d.id, type: d.type, label: d.label, cents: d.cents, highlighted: Boolean(d.highlighted) };
         });
         return {
           title: sheetTitleInput.value,
@@ -2870,21 +3052,21 @@
 
         for (const item of rows) {
           const itemId = typeof item.id === 'number' ? item.id : nextId++;
-          const data = { id: itemId, type: item.type, label: item.label, cents: item.cents, computedCents: 0 };
+          const data = { id: itemId, type: item.type, label: item.label, cents: item.cents, computedCents: 0, highlighted: Boolean(item.highlighted) };
           rowDataMap.set(data.id, data);
           if (data.id >= nextId) nextId = data.id + 1;
 
-        let li = existingEls.get(data.id);
-        if (li && (li.dataset.type === 'note') === (data.type === 'note')) {
-          syncRowElementToData(li, data);
-          existingEls.delete(data.id);
-        } else {
-          if (li) {
-            li.remove();
+          let li = existingEls.get(data.id);
+          if (li && (li.dataset.type === 'note') === (data.type === 'note')) {
+            syncRowElementToData(li, data);
             existingEls.delete(data.id);
+          } else {
+            if (li) {
+              li.remove();
+              existingEls.delete(data.id);
+            }
+            li = createRowElement(data);
           }
-          li = createRowElement(data);
-        }
           nextNodes.push(li);
         }
 
@@ -3050,7 +3232,8 @@
             id: typeof r.id === 'number' ? r.id : nextId++,
             type: r.type,
             label: r.label,
-            cents: r.cents
+            cents: r.cents,
+            highlighted: Boolean(r.highlighted)
           })),
           undoStack: [],
           redoStack: []
@@ -3420,7 +3603,23 @@
           </svg>
         `;
 
-        actions.append(dupBtn, delBtn);
+        if (data.type !== 'note') {
+          const hlBtn = document.createElement('button');
+          hlBtn.type = 'button';
+          hlBtn.className = 'row-action-btn highlight-btn';
+          hlBtn.title = 'Marcar como ejecutado / resaltado';
+          hlBtn.setAttribute('aria-label', 'Marcar como ejecutado');
+          hlBtn.setAttribute('aria-pressed', String(Boolean(data.highlighted)));
+          hlBtn.innerHTML = `
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3.2 8.4l3 3 6.6-6.8"/>
+    </svg>
+  `;
+          actions.append(hlBtn, dupBtn, delBtn);
+          li.classList.toggle('is-highlighted', Boolean(data.highlighted));
+        } else {
+          actions.append(dupBtn, delBtn);
+        }
 
         if (data.type === 'note') {
           const noteCard = document.createElement('div');
@@ -3575,6 +3774,14 @@
       function syncRowElementToData(li, data) {
         const prevType = li.dataset.type;
         li.dataset.type = data.type;
+
+        const isHighlighted = data.type !== 'note' && Boolean(data.highlighted);
+        li.classList.toggle('is-highlighted', isHighlighted);
+        const hlBtn = li.querySelector('.highlight-btn');
+        if (hlBtn) {
+          hlBtn.setAttribute('aria-pressed', String(isHighlighted));
+          hlBtn.title = isHighlighted ? 'Quitar resaltado' : 'Marcar como ejecutado / resaltado';
+        }
 
         if (data.type === 'note') {
           const textarea = li.querySelector('.note-textarea');
@@ -3788,6 +3995,20 @@
         const noteTextarea = li.querySelector('.note-textarea');
         const dupBtn = li.querySelector('.dup-btn');
         const delBtn = li.querySelector('.delete-btn');
+        const hlBtn = li.querySelector('.highlight-btn');
+        if (hlBtn) {
+          hlBtn.addEventListener('click', () => {
+            const data = rowDataMap.get(Number(li.dataset.id));
+            if (!data) return;
+            pushHistory();
+            data.highlighted = !data.highlighted;
+            syncRowElementToData(li, data);
+            saveStateToStorage();
+            announcePolite(
+              `${summarizeRowLabel(data)} ${data.highlighted ? 'marcado como ejecutado' : 'desmarcado'}`
+            );
+          });
+        }
 
         // Pointer drag on dedicated handle
         handle.addEventListener('pointerdown', (e) => onRowHandlePointerDown(e, li, handle));
@@ -3969,7 +4190,8 @@
             type: data.type,
             label: data.label,
             cents: data.cents,
-            computedCents: 0
+            computedCents: 0,
+            highlighted: Boolean(data.highlighted)
           };
           rowDataMap.set(cloneData.id, cloneData);
           const newLi = createRowElement(cloneData);
@@ -4151,7 +4373,8 @@
           type,
           label: defaultLabel,
           cents: 0,
-          computedCents: 0
+          computedCents: 0,
+          highlighted: false
         };
         rowDataMap.set(data.id, data);
         const li = createRowElement(data);
@@ -4506,7 +4729,7 @@
           document.removeEventListener('keydown', onKeyDown, true);
 
           if (handle.hasPointerCapture(pointerId)) {
-            try { handle.releasePointerCapture(pointerId); } catch {}
+            try { handle.releasePointerCapture(pointerId); } catch { }
           }
 
           document.documentElement.classList.remove('is-dragging');
@@ -5083,19 +5306,21 @@
           if (d.type === 'note') {
             return {
               type: 'note',
-              text: d.label
+              text: d.label,
             };
           }
           if (d.type === 'subtotal' || d.type === 'balance') {
             return {
               type: d.type,
-              label: d.label
+              label: d.label,
+              ...(d.highlighted ? { highlighted: true } : {})
             };
           }
           return {
             type: d.type,
             label: d.label,
-            amount: Number((d.cents / 100).toFixed(2))
+            amount: Number((d.cents / 100).toFixed(2)),
+            ...(d.highlighted ? { highlighted: true } : {})
           };
         });
       }
@@ -5201,7 +5426,8 @@
             id: nextId++,
             type,
             label,
-            cents
+            cents,
+            highlighted: Boolean(item.highlighted)
           };
         });
       }
@@ -5416,7 +5642,7 @@
           const cents = typeof item.cents === 'number' && Number.isFinite(item.cents)
             ? Math.max(0, Math.round(item.cents))
             : 0;
-          rows.push({ id: nextId++, type: item.type, label, cents });
+          rows.push({ id: nextId++, type: item.type, label, cents, highlighted: Boolean(item.highlighted) });
         }
         return rows;
       }
@@ -5533,4 +5759,5 @@
     })();
   </script>
 </body>
+
 </html>
