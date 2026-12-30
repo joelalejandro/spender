@@ -6,7 +6,7 @@ const EYE_OFF_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"
 
 const styles = createSheet(/* css */ `
   :host {
-    flex: 0 0 150px;
+    flex: 0 0 170px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -42,7 +42,7 @@ const styles = createSheet(/* css */ `
     position: relative;
     display: flex;
     align-items: center;
-    width: 136px;
+    width: 156px;
     min-height: 40px;
     background-color: var(--tab-bg);
     border: 1.5px solid var(--tab-border);
@@ -53,12 +53,12 @@ const styles = createSheet(/* css */ `
     transition: width 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 
     &[data-active="false"]:hover {
-      width: 143px;
+      width: 163px;
       box-shadow: inset 4px 0 6px -4px rgba(0, 0, 0, 0.18), 4px 4px 10px rgba(0, 0, 0, 0.10);
     }
 
     &[data-active="true"] {
-      width: 150px;
+      width: 170px;
       border-left-color: var(--tab-bg);
       box-shadow: 5px 4px 14px rgba(0, 0, 0, 0.12);
       filter: var(--tab-active-filter);
@@ -460,8 +460,8 @@ const styles = createSheet(/* css */ `
     .doc-tab-item[data-active="true"],
     .doc-tab-item[data-active="false"]:hover {
       width: auto;
-      min-width: 108px;
-      max-width: 184px;
+      min-width: 128px;
+      max-width: 204px;
       min-height: 36px;
       border-radius: 11px 11px 0 0;
       border: 1.5px solid var(--tab-border);
