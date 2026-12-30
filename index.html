@@ -335,7 +335,7 @@
 
     /* Right-hand Pastel Notebook Divider Tabs */
     .doc-tabs-rail {
-      flex: 0 0 142px;
+      flex: 0 0 150px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -349,6 +349,18 @@
       user-select: none;
     }
 
+    .doc-tabs-rail[data-menu-open="true"] {
+      z-index: 85;
+    }
+
+    .doc-tabs-scroll {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+    }
+
     .doc-tabs-list {
       display: flex;
       flex-direction: column;
@@ -358,49 +370,57 @@
     }
 
     /* 8-Color Curated Pastel Stationery Palette */
-    .doc-tab-item[data-color="0"] {
+    .doc-tab-item[data-color="0"],
+    .doc-tabs-menu-item[data-color="0"] {
       --tab-bg: #cfe7fb;
       --tab-border: #9bc3e8;
       --tab-ink: #193855;
     }
 
-    .doc-tab-item[data-color="1"] {
+    .doc-tab-item[data-color="1"],
+    .doc-tabs-menu-item[data-color="1"] {
       --tab-bg: #cbf0d9;
       --tab-border: #93d6ae;
       --tab-ink: #153c26;
     }
 
-    .doc-tab-item[data-color="2"] {
+    .doc-tab-item[data-color="2"],
+    .doc-tabs-menu-item[data-color="2"] {
       --tab-bg: #fde0c4;
       --tab-border: #ebb684;
       --tab-ink: #4c270a;
     }
 
-    .doc-tab-item[data-color="3"] {
+    .doc-tab-item[data-color="3"],
+    .doc-tabs-menu-item[data-color="3"] {
       --tab-bg: #e0d4fc;
       --tab-border: #b8a3ee;
       --tab-ink: #2c1b57;
     }
 
-    .doc-tab-item[data-color="4"] {
+    .doc-tab-item[data-color="4"],
+    .doc-tabs-menu-item[data-color="4"] {
       --tab-bg: #fbd2de;
       --tab-border: #eca0b7;
       --tab-ink: #4e1728;
     }
 
-    .doc-tab-item[data-color="5"] {
+    .doc-tab-item[data-color="5"],
+    .doc-tabs-menu-item[data-color="5"] {
       --tab-bg: #fdf0b8;
       --tab-border: #e5cd70;
       --tab-ink: #463707;
     }
 
-    .doc-tab-item[data-color="6"] {
+    .doc-tab-item[data-color="6"],
+    .doc-tabs-menu-item[data-color="6"] {
       --tab-bg: #c6eef0;
       --tab-border: #8dd2d6;
       --tab-ink: #113b3e;
     }
 
-    .doc-tab-item[data-color="7"] {
+    .doc-tab-item[data-color="7"],
+    .doc-tabs-menu-item[data-color="7"] {
       --tab-bg: #f5d3f0;
       --tab-border: #dfa2d6;
       --tab-ink: #451840;
@@ -418,7 +438,7 @@
       position: relative;
       display: flex;
       align-items: center;
-      width: 128px;
+      width: 136px;
       min-height: 40px;
       background-color: var(--tab-bg);
       border: 1.5px solid var(--tab-border);
@@ -429,12 +449,12 @@
     }
 
     .doc-tab-item[data-active="false"]:hover {
-      width: 135px;
+      width: 143px;
       box-shadow: inset 4px 0 6px -4px rgba(0, 0, 0, 0.18), 4px 4px 10px rgba(0, 0, 0, 0.10);
     }
 
     .doc-tab-item[data-active="true"] {
-      width: 142px;
+      width: 150px;
       border-left-color: var(--tab-bg);
       box-shadow: 5px 4px 14px rgba(0, 0, 0, 0.12);
       z-index: 4;
@@ -451,7 +471,7 @@
       text-align: left;
       width: 100%;
       min-height: 38px;
-      padding: 8px 26px 8px 12px;
+      padding: 8px 46px 8px 12px;
       border-radius: 0 11px 11px 0;
       cursor: pointer;
       overflow: hidden;
@@ -464,19 +484,31 @@
       font-weight: 750;
     }
 
-    .doc-tab-item[data-closable="false"] .doc-tab-btn {
+    .doc-tab-item[data-hidable="false"][data-closable="true"] .doc-tab-btn,
+    .doc-tab-item[data-hidable="true"][data-closable="false"] .doc-tab-btn {
+      padding-right: 26px;
+    }
+
+    .doc-tab-item[data-hidable="false"][data-closable="false"] .doc-tab-btn {
       padding-right: 12px;
     }
 
+    .doc-tab-item-actions {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .doc-tab-hide,
     .doc-tab-close {
       appearance: none;
       border: 0;
       background: transparent;
       color: var(--tab-ink);
-      position: absolute;
-      right: 5px;
-      top: 50%;
-      transform: translateY(-50%);
       width: 20px;
       height: 20px;
       border-radius: 6px;
@@ -492,14 +524,20 @@
       transition: opacity 120ms ease, background-color 120ms ease;
     }
 
+    .doc-tab-item[data-hidable="false"] .doc-tab-hide {
+      display: none;
+    }
+
     .doc-tab-item[data-closable="false"] .doc-tab-close {
       display: none;
     }
 
-    .doc-tab-item:is(:hover, :focus-within, [data-active="true"]) .doc-tab-close {
+    .doc-tab-item:is(:hover, :focus-within, [data-active="true"]) :is(.doc-tab-hide, .doc-tab-close) {
       opacity: 0.62;
     }
 
+    .doc-tab-hide:hover,
+    .doc-tab-hide:focus-visible,
     .doc-tab-close:hover,
     .doc-tab-close:focus-visible {
       opacity: 1 !important;
@@ -507,8 +545,16 @@
     }
 
     @media (hover: none) {
-      .doc-tab-close {
-        opacity: 0.65;
+      .doc-tab-item[data-active="false"] :is(.doc-tab-hide, .doc-tab-close) {
+        display: none;
+      }
+
+      .doc-tab-item[data-active="false"] .doc-tab-btn {
+        padding-right: 12px;
+      }
+
+      .doc-tab-item[data-active="true"] :is(.doc-tab-hide, .doc-tab-close) {
+        opacity: 0.68;
       }
     }
 
@@ -521,7 +567,7 @@
       border-radius: 0 11px 11px 0;
       padding: 7px 12px;
       min-height: 36px;
-      width: 112px;
+      width: 118px;
       font-family: var(--font-calc);
       font-size: 0.8rem;
       font-weight: 650;
@@ -533,7 +579,7 @@
     }
 
     .doc-tab-add:hover {
-      width: 122px;
+      width: 126px;
       background-color: var(--bg-node);
       color: var(--text-main);
       border-color: var(--accent);
@@ -541,6 +587,279 @@
 
     .doc-tab-add:active {
       scale: 0.98;
+    }
+
+    /* Tabs Menu Trigger & Popover Panel */
+    .doc-tabs-menu-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .doc-tabs-menu-trigger {
+      appearance: none;
+      background-color: var(--bg-sidebar);
+      color: var(--text-muted);
+      border: 1.5px solid var(--border-node-strong);
+      border-left: 1.5px solid var(--border-outer);
+      border-radius: 0 11px 11px 0;
+      padding: 6px 10px 6px 11px;
+      min-height: 36px;
+      width: 118px;
+      font-family: var(--font-calc);
+      font-size: 0.79rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: width 140ms ease, color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .doc-tabs-menu-trigger svg {
+      flex-shrink: 0;
+    }
+
+    .doc-tabs-menu-trigger[data-has-hidden="true"] {
+      width: 126px;
+      color: var(--text-main);
+      background-color: var(--bg-node);
+    }
+
+    .doc-tabs-menu-trigger:hover,
+    .doc-tabs-menu-trigger[aria-expanded="true"] {
+      width: 126px;
+      background-color: var(--bg-node);
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .doc-tabs-menu-trigger:active {
+      scale: 0.98;
+    }
+
+    .doc-tabs-menu-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hidden-tabs-badge {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-calc);
+      font-size: 0.69rem;
+      font-weight: 750;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hidden-tabs-badge[hidden] {
+      display: none !important;
+    }
+
+    .doc-tabs-menu-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 268px;
+      max-height: min(420px, calc(100dvh - 120px));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      background-color: var(--bg-node);
+      border: 1.5px solid var(--border-node-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lifted);
+      z-index: 98;
+      transform-origin: top right;
+      animation: tabs-menu-in 130ms ease-out both;
+    }
+
+    .doc-tabs-menu-panel[data-drop="up"] {
+      top: auto;
+      bottom: calc(100% + 8px);
+      transform-origin: bottom right;
+    }
+
+    .doc-tabs-menu-panel[hidden] {
+      display: none !important;
+    }
+
+    @keyframes tabs-menu-in {
+      from {
+        opacity: 0;
+        scale: 0.96;
+      }
+    }
+
+    .doc-tabs-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 6px;
+      border-bottom: 1px solid var(--border-node);
+    }
+
+    .doc-tabs-menu-title {
+      font-family: var(--font-calc);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .doc-tabs-show-all-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font-calc);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+
+    .doc-tabs-show-all-btn:hover,
+    .doc-tabs-show-all-btn:focus-visible {
+      background-color: rgba(59, 130, 246, 0.12);
+    }
+
+    .doc-tabs-show-all-btn[hidden] {
+      display: none !important;
+    }
+
+    .doc-tabs-menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-y: auto;
+      max-height: 330px;
+    }
+
+    .doc-tabs-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 9px;
+      padding: 2px;
+      transition: background-color 110ms ease;
+    }
+
+    .doc-tabs-menu-item:hover {
+      background-color: var(--bg-sidebar);
+    }
+
+    .doc-tabs-menu-item[data-active="true"] {
+      background-color: var(--bg-sidebar);
+    }
+
+    .doc-tabs-menu-select {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-calc);
+      font-size: 0.84rem;
+      font-weight: 550;
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .doc-tabs-menu-item[data-active="true"] .doc-tabs-menu-select {
+      font-weight: 750;
+    }
+
+    .doc-tabs-menu-item[data-hidden="true"] .doc-tabs-menu-select {
+      color: var(--text-muted);
+    }
+
+    .doc-tabs-menu-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background-color: var(--tab-bg, #cfe7fb);
+      border: 1.5px solid var(--tab-border, #9bc3e8);
+      flex-shrink: 0;
+    }
+
+    .doc-tabs-menu-item[data-hidden="true"] .doc-tabs-menu-swatch {
+      opacity: 0.55;
+    }
+
+    .doc-tabs-menu-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .doc-tabs-menu-tag {
+      font-size: 0.68rem;
+      font-weight: 650;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background-color: rgba(120, 120, 128, 0.14);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .doc-tabs-menu-vis-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .doc-tabs-menu-vis-btn:hover:not(:disabled),
+    .doc-tabs-menu-vis-btn:focus-visible:not(:disabled) {
+      color: var(--text-main);
+      background-color: var(--bg-node);
+      border-color: var(--border-node-strong);
+    }
+
+    .doc-tabs-menu-item[data-hidden="true"] .doc-tabs-menu-vis-btn {
+      color: var(--accent);
+    }
+
+    .doc-tabs-menu-vis-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
     }
 
     /* ==========================================================================
@@ -2046,19 +2365,31 @@
 
       .doc-tabs-rail {
         order: -1;
-        position: static;
+        position: relative;
+        top: auto;
         flex: none;
         width: 100%;
         flex-direction: row;
         align-items: stretch;
         margin: 0 0 -1.5px 0;
-        padding: 0 14px;
+        padding: 0 24px;
+        gap: 6px;
+        overflow: visible;
+        z-index: 3;
+      }
+
+      .doc-tabs-scroll {
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-direction: row;
+        align-items: stretch;
+        width: auto;
         gap: 6px;
         overflow-x: auto;
         scrollbar-width: none;
       }
 
-      .doc-tabs-rail::-webkit-scrollbar {
+      .doc-tabs-scroll::-webkit-scrollbar {
         display: none;
       }
 
@@ -2073,8 +2404,8 @@
       .doc-tab-item[data-active="true"],
       .doc-tab-item[data-active="false"]:hover {
         width: auto;
-        min-width: 104px;
-        max-width: 170px;
+        min-width: 108px;
+        max-width: 184px;
         min-height: 36px;
         border-radius: 11px 11px 0 0;
         border: 1.5px solid var(--tab-border);
@@ -2090,7 +2421,7 @@
       .doc-tab-btn {
         border-radius: 10px 10px 0 0;
         min-height: 34px;
-        padding: 6px 26px 6px 11px;
+        padding: 6px 46px 6px 11px;
       }
 
       .doc-tab-add,
@@ -2102,6 +2433,33 @@
         border-bottom: 1.5px solid var(--border-outer);
         padding: 6px 12px;
         flex-shrink: 0;
+      }
+
+      .doc-tabs-menu-wrap {
+        align-items: stretch;
+        flex-shrink: 0;
+      }
+
+      .doc-tabs-menu-trigger,
+      .doc-tabs-menu-trigger[data-has-hidden="true"],
+      .doc-tabs-menu-trigger:hover,
+      .doc-tabs-menu-trigger[aria-expanded="true"] {
+        width: auto;
+        min-height: 36px;
+        border-radius: 11px 11px 0 0;
+        border: 1.5px solid var(--border-node-strong);
+        border-bottom: 1.5px solid var(--border-outer);
+        padding: 6px 10px;
+        flex-shrink: 0;
+      }
+
+      .doc-tabs-menu-panel,
+      .doc-tabs-menu-panel[data-drop="up"] {
+        top: calc(100% + 6px);
+        bottom: auto;
+        right: 0;
+        width: min(276px, calc(100vw - 20px));
+        transform-origin: top right;
       }
 
       .app-frame::after {
@@ -2122,6 +2480,10 @@
       .doc-tabs-rail {
         padding: 8px 10px 0;
         background-color: var(--bg-app);
+      }
+
+      .doc-tabs-menu-label {
+        display: none;
       }
 
       .app-frame {
@@ -2655,12 +3017,38 @@
 
     <!-- RIGHT SEPARATOR TABS: Multi-Document Pastel Bookmarks -->
     <nav class="doc-tabs-rail" id="doc-tabs-rail" aria-label="Separadores de documentos">
-      <div class="doc-tabs-list" id="doc-tabs-list" role="tablist" aria-orientation="vertical" aria-label="Documentos">
+      <div class="doc-tabs-scroll" id="doc-tabs-scroll">
+        <div class="doc-tabs-list" id="doc-tabs-list" role="tablist" aria-orientation="vertical" aria-label="Documentos">
+        </div>
+        <button type="button" class="doc-tab-add" id="add-doc-tab-btn" title="Crear nuevo documento (nueva pestaña)">
+          <span aria-hidden="true">+</span>
+          <span>Nuevo doc</span>
+        </button>
       </div>
-      <button type="button" class="doc-tab-add" id="add-doc-tab-btn" title="Crear nuevo documento (nueva pestaña)">
-        <span aria-hidden="true">+</span>
-        <span>Nuevo doc</span>
-      </button>
+
+      <div class="doc-tabs-menu-wrap">
+        <button type="button" class="doc-tabs-menu-trigger" id="doc-tabs-menu-btn" aria-haspopup="true"
+          aria-expanded="false" aria-controls="doc-tabs-menu-panel"
+          title="Menú de pestañas (mostrar u ocultar documentos)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="9" height="9.5" rx="1.8"></rect>
+            <path d="M11 5.2h1.7a1.8 1.8 0 0 1 1.8 1.8v5.2a1.8 1.8 0 0 1-1.8 1.8H6.5a1.8 1.8 0 0 1-1.8-1.8"></path>
+          </svg>
+          <span class="doc-tabs-menu-label">Pestañas</span>
+          <span class="hidden-tabs-badge" id="hidden-tabs-badge" hidden>0</span>
+        </button>
+
+        <div class="doc-tabs-menu-panel" id="doc-tabs-menu-panel" role="region" aria-label="Menú de pestañas" hidden>
+          <div class="doc-tabs-menu-header">
+            <span class="doc-tabs-menu-title" id="doc-tabs-menu-title">Pestañas</span>
+            <button type="button" class="doc-tabs-show-all-btn" id="doc-tabs-show-all-btn" hidden>
+              Mostrar todas
+            </button>
+          </div>
+          <ul class="doc-tabs-menu-list" id="doc-tabs-menu-list"></ul>
+        </div>
+      </div>
     </nav>
   </div>
 
@@ -2726,8 +3114,15 @@
       const importJsonBtn = document.getElementById('import-json-btn');
       const importJsonInput = document.getElementById('import-json-input');
       const sheetTitleInput = document.getElementById('sheet-title');
+      const docTabsRail = document.getElementById('doc-tabs-rail');
       const docTabsList = document.getElementById('doc-tabs-list');
       const addDocTabBtn = document.getElementById('add-doc-tab-btn');
+      const docTabsMenuBtn = document.getElementById('doc-tabs-menu-btn');
+      const hiddenTabsBadge = document.getElementById('hidden-tabs-badge');
+      const docTabsMenuPanel = document.getElementById('doc-tabs-menu-panel');
+      const docTabsMenuTitle = document.getElementById('doc-tabs-menu-title');
+      const docTabsShowAllBtn = document.getElementById('doc-tabs-show-all-btn');
+      const docTabsMenuList = document.getElementById('doc-tabs-menu-list');
       const styleNodesBtn = document.getElementById('style-nodes-btn');
       const styleNotebookBtn = document.getElementById('style-notebook-btn');
       const themePaperBtn = document.getElementById('theme-paper-btn');
@@ -2769,6 +3164,10 @@
 
       function getActiveDoc() {
         return documents.find((d) => d.id === activeDocId) || documents[0] || null;
+      }
+
+      function getVisibleDocs() {
+        return documents.filter((d) => !d.hidden);
       }
 
       function getDocDisplayName(doc, idx) {
@@ -2821,6 +3220,7 @@
               id: doc.id,
               title: doc.title,
               colorIndex: doc.colorIndex,
+              hidden: Boolean(doc.hidden),
               rows: doc.rows.map((r) => ({
                 type: r.type,
                 label: r.label,
@@ -3086,13 +3486,160 @@
       }
 
       /* ========================================================================
-         4b. MULTI-DOCUMENT PASTEL SEPARATOR TABS
+         4b. MULTI-DOCUMENT PASTEL SEPARATOR TABS & TABS VISIBILITY MENU
          ======================================================================== */
-      function renderDocTabs() {
-        docTabsList.innerHTML = '';
-        const closable = documents.length > 1;
+      const EYE_OPEN_SVG = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8s-2.3 4.5-6.5 4.5S1.5 8 1.5 8Z"></path><circle cx="8" cy="8" r="2.1"></circle></svg>`;
+      const EYE_OFF_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l12 12"></path><path d="M6.7 6.7a1.9 1.9 0 0 0 2.6 2.6"></path><path d="M4.2 4.3C2.6 5.4 1.5 8 1.5 8s2.3 4.5 6.5 4.5c1.5 0 2.8-.5 3.8-1.2"></path><path d="M13.9 10.2c.4-.7.6-1.5.6-2.2 0 0-2.3-4.5-6.5-4.5-.6 0-1.2.1-1.7.3"></path></svg>`;
+
+      function updateTabsMenuTriggerState() {
+        const hiddenCount = documents.filter((d) => d.hidden).length;
+        if (hiddenCount > 0) {
+          hiddenTabsBadge.textContent = String(hiddenCount);
+          hiddenTabsBadge.hidden = false;
+          docTabsMenuBtn.dataset.hasHidden = 'true';
+          docTabsMenuBtn.title = `Menú de pestañas (${hiddenCount} ${hiddenCount === 1 ? 'oculta' : 'ocultas'})`;
+        } else {
+          hiddenTabsBadge.hidden = true;
+          delete docTabsMenuBtn.dataset.hasHidden;
+          docTabsMenuBtn.title = 'Menú de pestañas (mostrar u ocultar documentos)';
+        }
+      }
+
+      function renderTabsMenu() {
+        updateTabsMenuTriggerState();
+        if (docTabsMenuPanel.hidden) return;
+
+        docTabsMenuList.innerHTML = '';
+        const visibleDocs = getVisibleDocs();
+        const hiddenCount = documents.length - visibleDocs.length;
+        const canHideMore = visibleDocs.length > 1;
+
+        docTabsMenuTitle.textContent = hiddenCount > 0
+          ? `Pestañas · ${hiddenCount} ${hiddenCount === 1 ? 'oculta' : 'ocultas'}`
+          : `Pestañas (${documents.length})`;
+        docTabsShowAllBtn.hidden = hiddenCount === 0;
 
         documents.forEach((doc, idx) => {
+          const isActive = doc.id === activeDocId;
+          const isHidden = Boolean(doc.hidden);
+          const displayName = getDocDisplayName(doc, idx);
+          const colorIdx = ((doc.colorIndex ?? idx) % PASTEL_TAB_BGS.length + PASTEL_TAB_BGS.length) % PASTEL_TAB_BGS.length;
+
+          const li = document.createElement('li');
+          li.className = 'doc-tabs-menu-item';
+          li.dataset.docId = doc.id;
+          li.dataset.color = String(colorIdx);
+          li.dataset.active = String(isActive);
+          li.dataset.hidden = String(isHidden);
+
+          const selectBtn = document.createElement('button');
+          selectBtn.type = 'button';
+          selectBtn.className = 'doc-tabs-menu-select';
+          selectBtn.title = isHidden
+            ? `Mostrar y abrir "${displayName}"`
+            : `Ir a "${displayName}"`;
+
+          const swatch = document.createElement('span');
+          swatch.className = 'doc-tabs-menu-swatch';
+          swatch.setAttribute('aria-hidden', 'true');
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'doc-tabs-menu-name';
+          nameSpan.textContent = displayName;
+
+          selectBtn.append(swatch, nameSpan);
+
+          if (isHidden) {
+            const tag = document.createElement('span');
+            tag.className = 'doc-tabs-menu-tag';
+            tag.textContent = 'Oculta';
+            selectBtn.append(tag);
+          }
+
+          selectBtn.addEventListener('click', () => {
+            if (isHidden) {
+              unhideDocument(doc.id, true);
+            } else {
+              switchToDocument(doc.id);
+            }
+            setTabsMenuOpen(false);
+          });
+
+          const visBtn = document.createElement('button');
+          visBtn.type = 'button';
+          visBtn.className = 'doc-tabs-menu-vis-btn';
+          if (isHidden) {
+            visBtn.innerHTML = EYE_OPEN_SVG;
+            visBtn.title = `Mostrar pestaña "${displayName}"`;
+            visBtn.setAttribute('aria-label', `Mostrar pestaña ${displayName}`);
+            visBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              unhideDocument(doc.id, false);
+            });
+          } else {
+            visBtn.innerHTML = EYE_OFF_SVG;
+            if (!canHideMore) {
+              visBtn.disabled = true;
+              visBtn.title = 'Debe quedar al menos una pestaña visible';
+              visBtn.setAttribute('aria-label', 'Debe quedar al menos una pestaña visible');
+            } else {
+              visBtn.title = `Ocultar pestaña "${displayName}"`;
+              visBtn.setAttribute('aria-label', `Ocultar pestaña ${displayName}`);
+              visBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hideDocument(doc.id, { showToastPrompt: false });
+              });
+            }
+          }
+
+          li.append(selectBtn, visBtn);
+          docTabsMenuList.append(li);
+        });
+      }
+
+      function setTabsMenuOpen(open, restoreFocus = false) {
+        if (open) {
+          if (typeof setMobileMenuOpen === 'function') setMobileMenuOpen(false);
+          docTabsMenuPanel.hidden = false;
+          docTabsRail.dataset.menuOpen = 'true';
+          docTabsMenuBtn.setAttribute('aria-expanded', 'true');
+          renderTabsMenu();
+
+          // Flip upward on desktop if near the bottom of the viewport
+          delete docTabsMenuPanel.dataset.drop;
+          if (!window.matchMedia('(max-width: 980px)').matches) {
+            const btnRect = docTabsMenuBtn.getBoundingClientRect();
+            const panelHeight = Math.min(docTabsMenuPanel.offsetHeight || 240, 420);
+            if (btnRect.bottom + panelHeight + 16 > window.innerHeight && btnRect.top > panelHeight + 16) {
+              docTabsMenuPanel.dataset.drop = 'up';
+            }
+          }
+        } else {
+          docTabsMenuPanel.hidden = true;
+          delete docTabsMenuPanel.dataset.drop;
+          delete docTabsRail.dataset.menuOpen;
+          docTabsMenuBtn.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) docTabsMenuBtn.focus({ preventScroll: true });
+        }
+      }
+
+      function renderDocTabs() {
+        // Guarantee at least one visible document and that the active document is visible
+        const activeDoc = getActiveDoc();
+        if (activeDoc && activeDoc.hidden) {
+          activeDoc.hidden = false;
+        }
+        if (documents.length > 0 && getVisibleDocs().length === 0) {
+          documents[0].hidden = false;
+        }
+
+        docTabsList.innerHTML = '';
+        const visibleDocs = getVisibleDocs();
+        const closable = documents.length > 1;
+        const hidable = visibleDocs.length > 1;
+
+        visibleDocs.forEach((doc, vIdx) => {
+          const idx = documents.indexOf(doc);
           const isActive = doc.id === activeDocId;
           const displayName = getDocDisplayName(doc, idx);
           const colorIdx = ((doc.colorIndex ?? idx) % PASTEL_TAB_BGS.length + PASTEL_TAB_BGS.length) % PASTEL_TAB_BGS.length;
@@ -3102,6 +3649,7 @@
           item.dataset.docId = doc.id;
           item.dataset.color = String(colorIdx);
           item.dataset.active = String(isActive);
+          item.dataset.hidable = String(hidable);
           item.dataset.closable = String(closable);
 
           const tabBtn = document.createElement('button');
@@ -3135,22 +3683,38 @@
             const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
             if (!keys.includes(e.key)) return;
             e.preventDefault();
-            let targetIdx = idx;
+            const currentVisible = getVisibleDocs();
+            if (currentVisible.length === 0) return;
+            let targetVIdx = vIdx;
             if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-              targetIdx = (idx + 1) % documents.length;
+              targetVIdx = (vIdx + 1) % currentVisible.length;
             } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-              targetIdx = (idx - 1 + documents.length) % documents.length;
+              targetVIdx = (vIdx - 1 + currentVisible.length) % currentVisible.length;
             } else if (e.key === 'Home') {
-              targetIdx = 0;
+              targetVIdx = 0;
             } else if (e.key === 'End') {
-              targetIdx = documents.length - 1;
+              targetVIdx = currentVisible.length - 1;
             }
-            const nextDoc = documents[targetIdx];
+            const nextDoc = currentVisible[targetVIdx];
             if (nextDoc) {
               switchToDocument(nextDoc.id);
               const nextBtn = docTabsList.querySelector(`.doc-tab-item[data-doc-id="${nextDoc.id}"] .doc-tab-btn`);
               if (nextBtn) nextBtn.focus();
             }
+          });
+
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'doc-tab-item-actions';
+
+          const hideBtn = document.createElement('button');
+          hideBtn.type = 'button';
+          hideBtn.className = 'doc-tab-hide';
+          hideBtn.innerHTML = EYE_OFF_SVG;
+          hideBtn.title = `Ocultar "${displayName}"`;
+          hideBtn.setAttribute('aria-label', `Ocultar pestaña ${displayName}`);
+          hideBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hideDocument(doc.id);
           });
 
           const closeBtn = document.createElement('button');
@@ -3164,11 +3728,13 @@
             closeDocument(doc.id);
           });
 
-          item.append(tabBtn, closeBtn);
+          actionsWrap.append(hideBtn, closeBtn);
+          item.append(tabBtn, actionsWrap);
           docTabsList.append(item);
         });
 
         updateActiveFrameAccent();
+        renderTabsMenu();
       }
 
       function syncActiveTabLabel() {
@@ -3178,23 +3744,33 @@
         const idx = documents.indexOf(activeDoc);
         const displayName = getDocDisplayName(activeDoc, idx);
         const item = docTabsList.querySelector(`.doc-tab-item[data-doc-id="${activeDoc.id}"]`);
-        if (!item) return;
-        const tabBtn = item.querySelector('.doc-tab-btn');
-        const closeBtn = item.querySelector('.doc-tab-close');
-        if (tabBtn) {
-          tabBtn.textContent = displayName;
-          tabBtn.title = `${displayName} · Doble clic para renombrar · Alt+Clic cambia color pastel`;
+        if (item) {
+          const tabBtn = item.querySelector('.doc-tab-btn');
+          const hideBtn = item.querySelector('.doc-tab-hide');
+          const closeBtn = item.querySelector('.doc-tab-close');
+          if (tabBtn) {
+            tabBtn.textContent = displayName;
+            tabBtn.title = `${displayName} · Doble clic para renombrar · Alt+Clic cambia color pastel`;
+          }
+          if (hideBtn) {
+            hideBtn.title = `Ocultar "${displayName}"`;
+            hideBtn.setAttribute('aria-label', `Ocultar pestaña ${displayName}`);
+          }
+          if (closeBtn) {
+            closeBtn.title = `Cerrar "${displayName}"`;
+            closeBtn.setAttribute('aria-label', `Cerrar documento ${displayName}`);
+          }
         }
-        if (closeBtn) {
-          closeBtn.title = `Cerrar "${displayName}"`;
-          closeBtn.setAttribute('aria-label', `Cerrar documento ${displayName}`);
+        if (!docTabsMenuPanel.hidden) {
+          const menuNameEl = docTabsMenuList.querySelector(`.doc-tabs-menu-item[data-doc-id="${activeDoc.id}"] .doc-tabs-menu-name`);
+          if (menuNameEl) menuNameEl.textContent = displayName;
         }
       }
 
       function switchToDocument(docId) {
-        if (docId === activeDocId) return;
         const targetDoc = documents.find((d) => d.id === docId);
         if (!targetDoc) return;
+        if (docId === activeDocId && !targetDoc.hidden) return;
 
         if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) {
           document.activeElement.blur();
@@ -3203,6 +3779,7 @@
 
         syncActiveDocFromLiveDOM();
 
+        targetDoc.hidden = false;
         activeDocId = targetDoc.id;
         undoStack.length = 0;
         redoStack.length = 0;
@@ -3218,16 +3795,96 @@
         announcePolite(`Documento activo: ${getDocDisplayName(targetDoc, idx)}`);
       }
 
+      function hideDocument(docId, { showToastPrompt = true } = {}) {
+        const visibleBefore = getVisibleDocs();
+        if (visibleBefore.length <= 1) return;
+
+        const doc = documents.find((d) => d.id === docId);
+        if (!doc || doc.hidden) return;
+
+        if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) {
+          document.activeElement.blur();
+        }
+        if (kbGrabState) cancelKeyboardGrab(false);
+        syncActiveDocFromLiveDOM();
+
+        const idx = documents.indexOf(doc);
+        const label = getDocDisplayName(doc, idx);
+        const wasActive = doc.id === activeDocId;
+        const vIdx = visibleBefore.indexOf(doc);
+
+        doc.hidden = true;
+
+        if (wasActive) {
+          const remainingVisible = getVisibleDocs();
+          const fallbackDoc = remainingVisible[Math.min(Math.max(0, vIdx), remainingVisible.length - 1)] || documents[0];
+          fallbackDoc.hidden = false;
+          activeDocId = fallbackDoc.id;
+          undoStack.length = 0;
+          redoStack.length = 0;
+          if (Array.isArray(fallbackDoc.undoStack)) undoStack.push(...fallbackDoc.undoStack);
+          if (Array.isArray(fallbackDoc.redoStack)) redoStack.push(...fallbackDoc.redoStack);
+          sheetTitleInput.value = fallbackDoc.title || '';
+          renderDocTabs();
+          applySnapshot({ title: fallbackDoc.title || '', rows: fallbackDoc.rows || [] }, '', { animate: false });
+        } else {
+          renderDocTabs();
+        }
+
+        saveStateToStorage();
+        announcePolite(`Pestaña "${label}" ocultada`);
+
+        if (showToastPrompt) {
+          showUndoToast(`Pestaña "${label}" ocultada`, () => {
+            unhideDocument(doc.id, wasActive);
+          });
+        }
+      }
+
+      function unhideDocument(docId, activate = true) {
+        const doc = documents.find((d) => d.id === docId);
+        if (!doc) return;
+        doc.hidden = false;
+        const idx = documents.indexOf(doc);
+        const label = getDocDisplayName(doc, idx);
+
+        if (activate && doc.id !== activeDocId) {
+          switchToDocument(doc.id);
+        } else {
+          hideToast();
+          renderDocTabs();
+          saveStateToStorage();
+          announcePolite(`Pestaña "${label}" visible`);
+        }
+      }
+
+      function showAllHiddenDocuments() {
+        let changed = 0;
+        for (const doc of documents) {
+          if (doc.hidden) {
+            doc.hidden = false;
+            changed++;
+          }
+        }
+        if (changed === 0) return;
+        hideToast();
+        renderDocTabs();
+        saveStateToStorage();
+        announcePolite('Todas las pestañas visibles');
+      }
+
       function addNewDocument({ title = '', rows = [], colorIndex = undefined, focusTitle = true } = {}) {
         if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) {
           document.activeElement.blur();
         }
+        setTabsMenuOpen(false);
         syncActiveDocFromLiveDOM();
 
         const newDoc = {
           id: `doc-${nextDocSeq++}`,
           title,
           colorIndex: typeof colorIndex === 'number' ? colorIndex : pickNextPastelColor(),
+          hidden: false,
           rows: rows.map((r) => ({
             id: typeof r.id === 'number' ? r.id : nextId++,
             type: r.type,
@@ -3268,14 +3925,27 @@
         const idx = documents.findIndex((d) => d.id === docId);
         if (idx === -1) return;
 
+        const visibleBefore = getVisibleDocs();
+        const vIdx = visibleBefore.findIndex((d) => d.id === docId);
         const closedDoc = documents[idx];
         const closedLabel = getDocDisplayName(closedDoc, idx);
         const wasActive = closedDoc.id === activeDocId;
 
         documents.splice(idx, 1);
 
+        let autoUnhidDoc = null;
         if (wasActive) {
-          const fallbackDoc = documents[Math.min(idx, documents.length - 1)];
+          const remainingVisible = getVisibleDocs();
+          let fallbackDoc;
+          if (remainingVisible.length > 0) {
+            fallbackDoc = remainingVisible[Math.min(Math.max(0, vIdx), remainingVisible.length - 1)];
+          } else {
+            fallbackDoc = documents[Math.min(idx, documents.length - 1)];
+            if (fallbackDoc && fallbackDoc.hidden) {
+              fallbackDoc.hidden = false;
+              autoUnhidDoc = fallbackDoc;
+            }
+          }
           activeDocId = fallbackDoc.id;
           undoStack.length = 0;
           redoStack.length = 0;
@@ -3292,7 +3962,11 @@
 
         showUndoToast(`Pestaña "${closedLabel}" cerrada`, () => {
           syncActiveDocFromLiveDOM();
+          if (autoUnhidDoc && autoUnhidDoc !== closedDoc) {
+            autoUnhidDoc.hidden = true;
+          }
           const insertAt = Math.min(idx, documents.length);
+          closedDoc.hidden = false;
           documents.splice(insertAt, 0, closedDoc);
           activeDocId = closedDoc.id;
           undoStack.length = 0;
@@ -3308,6 +3982,14 @@
 
       addDocTabBtn.addEventListener('click', () => {
         addNewDocument({ title: '', rows: [], focusTitle: true });
+      });
+
+      docTabsMenuBtn.addEventListener('click', () => {
+        setTabsMenuOpen(docTabsMenuPanel.hidden);
+      });
+
+      docTabsShowAllBtn.addEventListener('click', () => {
+        showAllHiddenDocuments();
       });
 
       function undo() {
@@ -5104,9 +5786,10 @@
       mobileUndoBtn.addEventListener('click', undo);
       mobileRedoBtn.addEventListener('click', redo);
 
-      // Mobile single-row dropdown menu toggle, light-dismiss & Escape handling
+      // Mobile single-row dropdown menu & Tabs menu toggle, light-dismiss & Escape handling
       function setMobileMenuOpen(open, restoreFocus = false) {
         if (open) {
+          setTabsMenuOpen(false);
           toolboxFooterControls.dataset.open = 'true';
           mobileMenuBtn.setAttribute('aria-expanded', 'true');
         } else {
@@ -5122,16 +5805,28 @@
       });
 
       document.addEventListener('pointerdown', (e) => {
-        if (toolboxFooterControls.dataset.open !== 'true') return;
         const t = e.target;
-        if (t instanceof Node && (toolboxFooterControls.contains(t) || mobileMenuBtn.contains(t))) {
-          return;
+        if (toolboxFooterControls.dataset.open === 'true') {
+          if (!(t instanceof Node && (toolboxFooterControls.contains(t) || mobileMenuBtn.contains(t)))) {
+            setMobileMenuOpen(false);
+          }
         }
-        setMobileMenuOpen(false);
+        if (!docTabsMenuPanel.hidden) {
+          if (!(t instanceof Node && (docTabsMenuPanel.contains(t) || docTabsMenuBtn.contains(t)))) {
+            setTabsMenuOpen(false);
+          }
+        }
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && toolboxFooterControls.dataset.open === 'true') {
+        if (e.key !== 'Escape') return;
+        if (!docTabsMenuPanel.hidden) {
+          e.preventDefault();
+          e.stopPropagation();
+          setTabsMenuOpen(false, true);
+          return;
+        }
+        if (toolboxFooterControls.dataset.open === 'true') {
           e.preventDefault();
           e.stopPropagation();
           setMobileMenuOpen(false, true);
@@ -5351,6 +6046,7 @@
           docs: documents.map((doc, idx) => ({
             title: doc.title.trim() || `Doc ${idx + 1}`,
             colorIndex: doc.colorIndex,
+            ...(doc.hidden ? { hidden: true } : {}),
             rows: serializeRowsForExport(doc.rows)
           }))
         };
@@ -5453,6 +6149,7 @@
             return {
               title: docTitle,
               colorIndex,
+              hidden: Boolean(rawDoc.hidden),
               rows: normalizeImportedRows(rawDoc.rows, ` (${docTitle || `Doc ${dIdx + 1}`})`)
             };
           });
@@ -5508,11 +6205,13 @@
               id: `doc-${nextDocSeq++}`,
               title: d.title,
               colorIndex: d.colorIndex,
+              hidden: Boolean(d.hidden),
               rows: d.rows,
               undoStack: [],
               redoStack: []
             }));
             const activeTarget = documents[imported.activeDocIndex] || documents[0];
+            activeTarget.hidden = false;
             activeDocId = activeTarget.id;
             undoStack.length = 0;
             redoStack.length = 0;
@@ -5672,6 +6371,7 @@
               id,
               title: typeof rawDoc.title === 'string' ? rawDoc.title : '',
               colorIndex,
+              hidden: Boolean(rawDoc.hidden),
               rows: sanitizeStoredRows(rawDoc.rows),
               undoStack: [],
               redoStack: []
@@ -5683,6 +6383,7 @@
             id: `doc-${nextDocSeq++}`,
             title: typeof stored.title === 'string' ? stored.title : '',
             colorIndex: 0,
+            hidden: false,
             rows: sanitizeStoredRows(stored.rows),
             undoStack: [],
             redoStack: []
@@ -5692,7 +6393,8 @@
         if (nextDocs.length === 0) return false;
 
         documents = nextDocs;
-        const targetActive = documents.find((d) => d.id === stored.activeDocId) || documents[0];
+        const targetActive = documents.find((d) => d.id === stored.activeDocId) || documents.find((d) => !d.hidden) || documents[0];
+        targetActive.hidden = false;
         activeDocId = targetActive.id;
         undoStack.length = 0;
         redoStack.length = 0;
@@ -5720,6 +6422,7 @@
             id: `doc-${nextDocSeq++}`,
             title: '',
             colorIndex: 0,
+            hidden: false,
             rows: [],
             undoStack: [],
             redoStack: []
