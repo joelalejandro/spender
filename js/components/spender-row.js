@@ -26,7 +26,7 @@ const styles = createSheet(/* css */ `
       background-color: rgba(128, 128, 128, 0.04);
     }
 
-    &:has(.drag-handle:focus-visible) {
+    &.is-handle-focused {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
       background-color: rgba(37, 99, 235, 0.05);
@@ -126,9 +126,13 @@ const styles = createSheet(/* css */ `
       }
     }
 
-    &:is(:hover, :focus-within, :has(.date-popover:popover-open)) .row-actions .row-action-btn:not(.highlight-btn) {
+    &:is(:hover, :focus-within) .row-actions .row-action-btn:not(.highlight-btn) {
       opacity: 1;
     }
+  }
+
+  :host(.is-highlighted.is-date-open) .row-actions .row-action-btn:not(.highlight-btn) {
+    opacity: 1;
   }
 
   /* Drag handle */
@@ -196,7 +200,7 @@ const styles = createSheet(/* css */ `
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   }
 
-  :host(:has(.drag-handle:focus-visible)) .kb-hint,
+  .drag-handle:focus-visible + .kb-hint,
   :host(.is-kb-grabbed) .kb-hint {
     display: block;
   }
@@ -323,10 +327,10 @@ const styles = createSheet(/* css */ `
   }
 
   /* Only entry nodes (income, expense, neutral) support associated dates */
-  :host(:not([data-type="income"], [data-type="expense"], [data-type="neutral"])) {
-    & :is(.date-btn, .date-status-badge, .concept-date-btn, .date-popover) {
-      display: none !important;
-    }
+  :host([data-type="subtotal"]) :is(.date-btn, .date-status-badge, .concept-date-btn, .date-popover),
+  :host([data-type="balance"]) :is(.date-btn, .date-status-badge, .concept-date-btn, .date-popover),
+  :host([data-type="note"]) :is(.date-btn, .date-status-badge, .concept-date-btn, .date-popover) {
+    display: none !important;
   }
 
   :host([data-type="subtotal"]) .concept-input::placeholder {
@@ -833,7 +837,7 @@ const styles = createSheet(/* css */ `
 
   :host(:hover) .row-actions,
   :host(:focus-within) .row-actions,
-  :host(:has(.date-popover:popover-open)) .row-actions {
+  :host(.is-date-open) .row-actions {
     opacity: 1;
   }
 
@@ -1360,7 +1364,12 @@ export class SpenderRow extends HTMLElement {
       }));
     });
 
+    handle.addEventListener('focus', () => {
+      if (handle.matches(':focus-visible')) this.classList.add('is-handle-focused');
+    });
+
     handle.addEventListener('blur', () => {
+      this.classList.remove('is-handle-focused');
       this.dispatchEvent(new CustomEvent('row-handle-blur', {
         detail: { rowId: this.rowId, handle },
         bubbles: true,
@@ -1462,6 +1471,7 @@ export class SpenderRow extends HTMLElement {
 
     popover.addEventListener('toggle', (e) => {
       const isOpen = e.newState === 'open';
+      this.classList.toggle('is-date-open', isOpen);
       dateBtn.setAttribute('aria-expanded', String(isOpen));
 
       if (isOpen) {

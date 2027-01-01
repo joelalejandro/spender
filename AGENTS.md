@@ -53,6 +53,7 @@ Este documento define la arquitectura, convenciones e invariantes técnicos de *
 - **Foco activo profundo**: `document.activeElement` se detiene en el host `<spender-app>`. Usa siempre `getDeepActiveElement()` (exportado desde `js/store.js`) para saber si el usuario está escribiendo en un `<input>` o `<textarea>` antes de disparar atajos globales o hacer `.blur()`.
 - **Eventos entre componentes**: todo `CustomEvent` emitido desde un componente hijo que deba ser escuchado fuera de su Shadow Root debe incluir `{ bubbles: true, composed: true }`.
 - **Hojas adoptadas**: incluye siempre `[baseResetSheet, styles]` en `this.shadowRoot.adoptedStyleSheets` para garantizar `box-sizing: border-box`, `:focus-visible` y `[hidden] { display: none !important; }`.
+- **Prohibido `:host(:has(...))`**: en CSS Scoping, `:has()` dentro de `:host(...)` es sintaxis inválida (y además `:has()` en `:host` no atraviesa el Shadow Tree); incluirlo en una lista de selectores separada por comas invalida y descarta toda la regla CSS. Usa una clase en el host (p. ej. `:host(.is-date-open)`) o selectores de hermanos dentro del Shadow DOM.
 
 ### 3.3 `Element.prototype.moveBefore()` y FLIP
 - Antes de invocar `container.moveBefore(item, referenceNode)`, comprueba siempre `supportsMoveBefore && item.isConnected && container.isConnected`. Llamar a `moveBefore()` sobre un elemento recién creado y aún no conectado lanza `HierarchyRequestError` (usa `.before()` / `.append()` en ese caso).
