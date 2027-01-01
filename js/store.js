@@ -1,4 +1,5 @@
 import { parseUserAmount } from './utils/currency.js';
+import { normalizeIsoDate, formatDateEs, getTodayIsoDate } from './utils/dates.js';
 
 export const STORAGE_KEY = 'spender_state_v1';
 export const MAX_HISTORY = 60;
@@ -83,6 +84,7 @@ function makeRow(item) {
     label: typeof item.label === 'string' ? item.label : '',
     cents: Number.isFinite(item.cents) ? Math.max(0, Math.round(item.cents)) : 0,
     highlighted: Boolean(item.highlighted),
+    date: isEntryType(item.type) ? normalizeIsoDate(item.date) : null,
   };
 }
 
@@ -95,10 +97,13 @@ class SpenderStore extends EventTarget {
   };
   #history = new Map(); // docId -> { undo: [], redo: [] }
   #isHydrating = false;
+  #lastTodayIso = getTodayIsoDate();
+  #midnightTimer = null;
 
   constructor() {
     super();
     this.hydrate();
+    this.#setupDayRolloverWatch();
     window.addEventListener('pagehide', () => this.persist());
     window.addEventListener('storage', (e) => {
       if (e.key !== STORAGE_KEY || !e.newValue) return;
@@ -106,6 +111,31 @@ class SpenderStore extends EventTarget {
       this.#emit('change', { reason: 'storage', animate: false, pulse: false });
       this.#emit('history');
     });
+  }
+
+  #setupDayRolloverWatch() {
+    const checkRollover = () => {
+      const nowIso = getTodayIsoDate();
+      if (nowIso !== this.#lastTodayIso) {
+        this.#lastTodayIso = nowIso;
+        this.#emit('change', { reason: 'day-rollover', animate: false, pulse: false });
+      }
+      scheduleNextMidnight();
+    };
+
+    const scheduleNextMidnight = () => {
+      clearTimeout(this.#midnightTimer);
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+      const ms = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      this.#midnightTimer = setTimeout(checkRollover, ms);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkRollover();
+    });
+    window.addEventListener('focus', checkRollover);
+    scheduleNextMidnight();
   }
 
   get state() { return this.#state; }
@@ -153,6 +183,7 @@ class SpenderStore extends EventTarget {
               label: r.label,
               cents: r.cents,
               highlighted: Boolean(r.highlighted),
+              ...(r.date ? { date: r.date } : {}),
             }))
           : [],
         docs: this.#state.docs.map((doc) => ({
@@ -165,6 +196,7 @@ class SpenderStore extends EventTarget {
             label: r.label,
             cents: r.cents,
             highlighted: Boolean(r.highlighted),
+            ...(r.date ? { date: r.date } : {}),
           })),
         })),
       };
@@ -349,6 +381,27 @@ class SpenderStore extends EventTarget {
     row.highlighted = !row.highlighted;
     this.commit('highlight', { animate: false, pulse: false });
     this.announce(`${summarizeRowLabel(row)} ${row.highlighted ? 'marcado como ejecutado' : 'desmarcado'}`);
+  }
+
+  setRowDate(rowId, rawDate, { recordHistory = true, recordSnap = null } = {}) {
+    const row = this.getRow(rowId);
+    if (!row || !isEntryType(row.type)) return;
+    const nextDate = normalizeIsoDate(rawDate);
+    if (row.date === nextDate && !recordSnap) return;
+
+    if (recordSnap) {
+      const prevRow = recordSnap.rows.find((x) => x.id === rowId);
+      if (!prevRow || prevRow.date !== nextDate) {
+        this.pushHistory(recordSnap);
+      }
+    } else if (recordHistory) {
+      this.pushHistory();
+    }
+
+    row.date = nextDate;
+    this.commit('row-date', { animate: false, pulse: false });
+    const summary = summarizeRowLabel(row);
+    this.announce(nextDate ? `Fecha ${formatDateEs(nextDate)} asociada a ${summary}` : `Fecha quitada de ${summary}`);
   }
 
   cycleRowType(rowId) {
@@ -614,6 +667,7 @@ class SpenderStore extends EventTarget {
           label: d.label,
           amount: Number((d.cents / 100).toFixed(2)),
           ...(d.highlighted ? { highlighted: true } : {}),
+          ...(d.date ? { date: d.date } : {}),
         };
       });
 
@@ -757,7 +811,14 @@ class SpenderStore extends EventTarget {
         }
       }
 
-      return makeRow({ id: crypto.randomUUID(), type, label, cents, highlighted: Boolean(item.highlighted) });
+      return makeRow({
+        id: crypto.randomUUID(),
+        type,
+        label,
+        cents,
+        highlighted: Boolean(item.highlighted),
+        date: item.date,
+      });
     });
   }
 

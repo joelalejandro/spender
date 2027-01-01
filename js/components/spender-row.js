@@ -2,12 +2,15 @@ import { store, isEntryType, typeNameEs, summarizeRowLabel } from '../store.js';
 import { baseResetSheet, createSheet } from '../shared-styles.js';
 import { splitCentsParts, formatCentsPlain, formatCentsForInput, parseUserAmount } from '../utils/currency.js';
 import { renderMarkdownSafe, toggleMarkdownTaskAt } from '../utils/markdown.js';
+import { computeDateStatus, getTodayIsoDate, normalizeIsoDate, formatDateEs } from '../utils/dates.js';
+
+const EXCLAMATION_SVG = `<svg viewBox="0 0 12 12" width="11" height="11" fill="none" aria-hidden="true"><path d="M6.35 2.25L5.9 6.75" stroke="#ffffff" stroke-width="1.85" stroke-linecap="round"/><circle cx="5.78" cy="9.45" r="0.98" fill="#ffffff"/></svg>`;
 
 const styles = createSheet(/* css */ `
   :host {
     position: relative;
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) var(--calc-col-width) 86px;
+    grid-template-columns: 28px minmax(0, 1fr) var(--calc-col-width) 114px;
     align-items: center;
     gap: 10px;
     padding: 2px 4px;
@@ -49,7 +52,7 @@ const styles = createSheet(/* css */ `
       content: "Fuera del balance";
       position: absolute;
       top: -17px;
-      right: 96px;
+      right: 124px;
       width: var(--calc-col-width);
       text-align: center;
       font-size: 0.68rem;
@@ -74,21 +77,24 @@ const styles = createSheet(/* css */ `
     }
   }
 
-  /* Highlight theme tokens per node type */
+  /* Highlight & Date urgency theme tokens per node type */
   :host([data-type="income"]) {
     --hl-bg: var(--green-soft);
     --hl-ink: var(--green-ink);
     --hl-border: var(--green-border);
+    --date-badge-tone: var(--date-alert-green);
   }
   :host([data-type="expense"]) {
     --hl-bg: var(--red-soft);
     --hl-ink: var(--red-ink);
     --hl-border: var(--red-border);
+    --date-badge-tone: var(--date-alert-red);
   }
   :host([data-type="neutral"]) {
     --hl-bg: var(--neutral-soft);
     --hl-ink: var(--neutral-ink);
     --hl-border: var(--neutral-border);
+    --date-badge-tone: var(--date-alert-neutral);
   }
   :host([data-type="subtotal"]),
   :host([data-type="balance"]) {
@@ -120,7 +126,7 @@ const styles = createSheet(/* css */ `
       }
     }
 
-    &:is(:hover, :focus-within) .row-actions .row-action-btn:not(.highlight-btn) {
+    &:is(:hover, :focus-within, :has(.date-popover:popover-open)) .row-actions .row-action-btn:not(.highlight-btn) {
       opacity: 1;
     }
   }
@@ -195,13 +201,59 @@ const styles = createSheet(/* css */ `
     display: block;
   }
 
-  /* Concept cell */
+  /* Concept cell, status circle & associated date subtitle */
   .concept-cell {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     min-width: 0;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  .date-status-badge {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: scale 130ms ease, filter 130ms ease;
+
+    &:hover {
+      scale: 1.08;
+    }
+
+    &[data-badge="soon"] {
+      border: 1.75px solid var(--date-badge-tone, var(--date-alert-red));
+      background-color: transparent;
+    }
+
+    &[data-badge="today"] {
+      background-color: var(--date-badge-tone, var(--date-alert-red));
+    }
+
+    &[data-badge="overdue"] {
+      background-color: var(--date-alert-red);
+      color: #ffffff;
+    }
+  }
+
+  .concept-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: 1 1 auto;
+    min-width: 0;
+
+    &:has(.concept-date-btn:not([hidden])) .concept-input {
+      padding-bottom: 2px;
+    }
   }
 
   .concept-input {
@@ -234,6 +286,46 @@ const styles = createSheet(/* css */ `
       border-color: var(--accent);
       background-color: var(--bg-node);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13);
+    }
+  }
+
+  .concept-date-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-label);
+    font-family: var(--font-calc);
+    font-size: 0.72rem;
+    font-weight: 520;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    padding: 1px 10px 3px 6px;
+    margin-top: -1px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 120ms ease, opacity 120ms ease, background-color 120ms ease;
+
+    &:hover {
+      background-color: rgba(128, 128, 128, 0.09);
+    }
+
+    &[data-status="overdue"] {
+      color: var(--date-alert-red-ink);
+      font-weight: 600;
+    }
+
+    &[data-status="completed"] {
+      color: var(--text-muted);
+      opacity: 0.56;
+      font-weight: 500;
+    }
+  }
+
+  /* Only entry nodes (income, expense, neutral) support associated dates */
+  :host(:not([data-type="income"], [data-type="expense"], [data-type="neutral"])) {
+    & :is(.date-btn, .date-status-badge, .concept-date-btn, .date-popover) {
+      display: none !important;
     }
   }
 
@@ -733,13 +825,15 @@ const styles = createSheet(/* css */ `
   .row-actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 2px;
     opacity: 0;
     transition: opacity 130ms ease;
   }
 
   :host(:hover) .row-actions,
-  :host(:focus-within) .row-actions {
+  :host(:focus-within) .row-actions,
+  :host(:has(.date-popover:popover-open)) .row-actions {
     opacity: 1;
   }
 
@@ -777,6 +871,15 @@ const styles = createSheet(/* css */ `
       background-color: var(--hl-btn-active-bg);
     }
 
+    &.date-btn[aria-expanded="true"] {
+      color: var(--accent);
+      background-color: rgba(37, 99, 235, 0.12);
+    }
+
+    &.date-btn[data-has-date="true"]:not([aria-expanded="true"]) {
+      color: var(--text-muted);
+    }
+
     &:active { scale: 0.92; }
 
     & svg {
@@ -786,23 +889,123 @@ const styles = createSheet(/* css */ `
     }
   }
 
+  /* Associated Date Popover */
+  .date-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: 232px;
+    padding: 10px;
+    background-color: var(--bg-node);
+    color: var(--text-main);
+    border: 1.5px solid var(--border-node-strong);
+    border-radius: 13px;
+    box-shadow: var(--shadow-lifted);
+    font-family: var(--font-sans);
+
+    &:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+
+  .date-pop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .date-pop-title {
+    font-family: var(--font-calc);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .date-pop-today-btn {
+    appearance: none;
+    border: 1px solid var(--border-outer);
+    background-color: var(--bg-sidebar);
+    color: var(--text-main);
+    font-family: var(--font-calc);
+    font-size: 0.73rem;
+    font-weight: 650;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--bg-node);
+    }
+  }
+
+  .date-pop-input {
+    appearance: none;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-node);
+    background-color: var(--bg-sheet);
+    color: var(--text-main);
+    font-family: var(--font-calc);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--bg-node);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+  }
+
+  .date-pop-clear-btn {
+    appearance: none;
+    border: 0;
+    background-color: transparent;
+    color: var(--red-ink);
+    font-family: var(--font-calc);
+    font-size: 0.76rem;
+    font-weight: 650;
+    padding: 5px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 120ms ease;
+
+    &:hover {
+      background-color: var(--red-soft);
+    }
+  }
+
   @media (max-width: 820px) {
     :host {
-      grid-template-columns: 24px minmax(0, 1fr) var(--calc-col-width) 56px;
+      grid-template-columns: 24px minmax(0, 1fr) var(--calc-col-width) 82px;
       gap: 6px;
     }
-    :host(.is-first-after-balance)::before { right: 62px; }
+    :host(.is-first-after-balance)::before { right: 88px; }
     .dup-btn { display: none; }
     .amount-display, .amount-input, .amt-cur { font-size: 0.96rem; }
   }
 
   @media (max-width: 480px) {
     :host {
-      grid-template-columns: 22px minmax(0, 1fr) var(--calc-col-width) 50px;
+      grid-template-columns: 22px minmax(0, 1fr) var(--calc-col-width) 74px;
       gap: 4px;
       padding: 2px;
     }
-    :host(.is-first-after-balance)::before { right: 54px; }
+    :host(.is-first-after-balance)::before { right: 78px; }
+    .row-actions { gap: 1px; }
+    .row-action-btn { width: 24px; height: 26px; }
+    .date-status-badge { width: 16px; height: 16px; }
+    .concept-cell { gap: 5px; }
     .node-box {
       grid-template-columns: 24px minmax(0, 1fr);
       padding: 3px 9px 3px 5px;
@@ -812,6 +1015,7 @@ const styles = createSheet(/* css */ `
     .amount-display, .amount-input, .amt-cur { font-size: 0.88rem; }
     .amt-cur { margin-left: 4px; }
     .concept-input { font-size: 0.86rem; padding: 5px 4px; }
+    .concept-date-btn { font-size: 0.67rem; padding: 1px 4px 2px; }
   }
 
   @media print {
@@ -823,7 +1027,15 @@ const styles = createSheet(/* css */ `
     }
     :host(:last-child) { margin-bottom: 0 !important; }
     :host(.is-first-after-balance)::before { right: 4px !important; }
-    .drag-handle, .kb-hint, .row-actions, .delta-pill, .note-edit-hint { display: none !important; }
+    .drag-handle, .kb-hint, .row-actions, .delta-pill, .note-edit-hint, .date-status-badge, .date-popover {
+      display: none !important;
+    }
+    .concept-date-btn {
+      color: var(--text-muted) !important;
+      opacity: 1 !important;
+      font-weight: 500 !important;
+      padding-right: 10px !important;
+    }
     .node-box, .tally-rule, .op-btn {
       box-shadow: none !important;
       print-color-adjust: exact;
@@ -911,7 +1123,7 @@ export class SpenderRow extends HTMLElement {
     // Optional desktop mouse drag from non-interactive chrome
     this.shadowRoot.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      if (e.target instanceof Element && e.target.closest('button, input, textarea, a, label, .note-preview')) return;
+      if (e.target instanceof Element && e.target.closest('button, input, textarea, a, label, .note-preview, .date-popover')) return;
       this.#startDeferredMouseDrag(e);
     }, { signal });
 
@@ -994,6 +1206,8 @@ export class SpenderRow extends HTMLElement {
     conceptInput.placeholder = placeholderForType(computedRow.type);
     conceptInput.setAttribute('aria-label', `Concepto (${typeNameEs(computedRow.type)})`);
 
+    this.#syncDateUI(computedRow, isHighlighted);
+
     if (!builtFresh && prevType !== computedRow.type) {
       this.#syncOperatorAndInput(computedRow);
     }
@@ -1061,7 +1275,11 @@ export class SpenderRow extends HTMLElement {
         </div>
       ` : `
         <div class="concept-cell">
-          <input type="text" class="concept-input">
+          <button type="button" class="date-status-badge" tabindex="-1" hidden></button>
+          <div class="concept-stack">
+            <input type="text" class="concept-input">
+            <button type="button" class="concept-date-btn" hidden></button>
+          </div>
         </div>
         <div class="node-col">
           <div class="tally-rule" aria-hidden="true"></div>
@@ -1078,6 +1296,12 @@ export class SpenderRow extends HTMLElement {
       `}
       <div class="row-actions">
         ${isNote ? '' : `
+          <button type="button" class="row-action-btn date-btn" title="Asociar fecha" aria-label="Asociar fecha" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.3" y="3.3" width="11.4" height="10.4" rx="2"/>
+              <path d="M2.3 6.5h11.4M5.3 1.9v2.4M10.7 1.9v2.4"/>
+            </svg>
+          </button>
           <button type="button" class="row-action-btn highlight-btn" title="Marcar como ejecutado / resaltado" aria-label="Marcar como ejecutado" aria-pressed="false">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3.2 8.4l3 3 6.6-6.8"/>
@@ -1096,6 +1320,16 @@ export class SpenderRow extends HTMLElement {
           </svg>
         </button>
       </div>
+      ${isNote ? '' : `
+        <div class="date-popover" popover="auto" role="dialog" aria-label="Fecha asociada">
+          <div class="date-pop-header">
+            <span class="date-pop-title">Fecha asociada</span>
+            <button type="button" class="date-pop-today-btn">Hoy</button>
+          </div>
+          <input type="date" class="date-pop-input" aria-label="Fecha del movimiento">
+          <button type="button" class="date-pop-clear-btn" hidden>Quitar fecha</button>
+        </div>
+      `}
     `;
 
     this.#bindStaticListeners(isNote);
@@ -1158,6 +1392,197 @@ export class SpenderRow extends HTMLElement {
       this.#bindNoteListeners();
     } else {
       this.#bindConceptListeners();
+      this.#bindDateListeners();
+    }
+  }
+
+  #bindDateListeners() {
+    const sr = this.shadowRoot;
+    const dateBtn = sr.querySelector('.date-btn');
+    const conceptDateBtn = sr.querySelector('.concept-date-btn');
+    const badgeBtn = sr.querySelector('.date-status-badge');
+    const popover = sr.querySelector('.date-popover');
+    const dateInput = sr.querySelector('.date-pop-input');
+    const todayBtn = sr.querySelector('.date-pop-today-btn');
+    const clearBtn = sr.querySelector('.date-pop-clear-btn');
+
+    if (!popover || !dateBtn || !dateInput) return;
+
+    let snapOnOpen = null;
+    let dateOnOpen = null;
+    let didExplicitAction = false;
+    let activeTriggerEl = dateBtn;
+    let suppressReopenForTrigger = null;
+    let openFollowAc = null;
+
+    const positionPopoverNear = (triggerEl) => {
+      const rect = triggerEl.getBoundingClientRect();
+      const popW = popover.offsetWidth || 232;
+      const popH = popover.offsetHeight || 128;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const left = Math.max(10, Math.min(vw - popW - 10, rect.right - popW));
+      const dropUp = rect.bottom + popH + 12 > vh && rect.top > popH + 12;
+      const top = dropUp ? rect.top - popH - 6 : rect.bottom + 6;
+
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(Math.max(8, top))}px`;
+    };
+
+    for (const trig of [dateBtn, conceptDateBtn, badgeBtn]) {
+      trig?.addEventListener('pointerdown', () => {
+        suppressReopenForTrigger =
+          popover.matches(':popover-open') && activeTriggerEl === trig ? trig : null;
+      });
+    }
+
+    const openFromTrigger = (triggerEl) => {
+      if (!this.#data || !isEntryType(this.#data.type)) return;
+      if (suppressReopenForTrigger === triggerEl) {
+        suppressReopenForTrigger = null;
+        if (popover.matches(':popover-open')) popover.hidePopover();
+        return;
+      }
+      suppressReopenForTrigger = null;
+      if (popover.matches(':popover-open') && activeTriggerEl === triggerEl) {
+        popover.hidePopover();
+        return;
+      }
+      activeTriggerEl = triggerEl;
+      if (!popover.matches(':popover-open')) {
+        popover.showPopover();
+      }
+      positionPopoverNear(triggerEl);
+    };
+
+    dateBtn.addEventListener('click', () => openFromTrigger(dateBtn));
+    conceptDateBtn?.addEventListener('click', () => openFromTrigger(conceptDateBtn));
+    badgeBtn?.addEventListener('click', () => openFromTrigger(badgeBtn));
+
+    popover.addEventListener('toggle', (e) => {
+      const isOpen = e.newState === 'open';
+      dateBtn.setAttribute('aria-expanded', String(isOpen));
+
+      if (isOpen) {
+        openFollowAc?.abort();
+        openFollowAc = new AbortController();
+        const follow = () => {
+          if (popover.matches(':popover-open')) positionPopoverNear(activeTriggerEl);
+        };
+        window.addEventListener('scroll', follow, { passive: true, capture: true, signal: openFollowAc.signal });
+        window.addEventListener('resize', follow, { passive: true, signal: openFollowAc.signal });
+
+        snapOnOpen = store.snapshot();
+        dateOnOpen = this.#data?.date ?? null;
+        didExplicitAction = false;
+        dateInput.value = dateOnOpen ?? '';
+        clearBtn.hidden = !dateOnOpen;
+        positionPopoverNear(activeTriggerEl);
+        requestAnimationFrame(() => {
+          dateInput.focus({ preventScroll: true });
+        });
+      } else {
+        openFollowAc?.abort();
+        openFollowAc = null;
+        if (!didExplicitAction && snapOnOpen && this.#data) {
+          const current = store.getRow(this.rowId)?.date ?? null;
+          if (current !== dateOnOpen) {
+            store.pushHistory(snapOnOpen);
+            const summary = summarizeRowLabel(this.#data);
+            store.announce(
+              current ? `Fecha ${formatDateEs(current)} asociada a ${summary}` : `Fecha quitada de ${summary}`
+            );
+          }
+        }
+        snapOnOpen = null;
+        dateOnOpen = null;
+        didExplicitAction = false;
+      }
+    });
+
+    dateInput.addEventListener('change', () => {
+      if (!this.#data || !isEntryType(this.#data.type)) return;
+      const nextDate = normalizeIsoDate(dateInput.value);
+      clearBtn.hidden = !nextDate;
+      store.updateRow(this.rowId, { date: nextDate }, { pulse: false });
+      if (popover.matches(':popover-open')) {
+        positionPopoverNear(activeTriggerEl);
+      }
+    });
+
+    dateInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (popover.matches(':popover-open')) popover.hidePopover();
+      }
+    });
+
+    todayBtn.addEventListener('click', () => {
+      didExplicitAction = true;
+      store.setRowDate(this.rowId, getTodayIsoDate(), { recordSnap: snapOnOpen });
+      if (popover.matches(':popover-open')) popover.hidePopover();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      didExplicitAction = true;
+      store.setRowDate(this.rowId, null, { recordSnap: snapOnOpen });
+      if (popover.matches(':popover-open')) popover.hidePopover();
+    });
+  }
+
+  #syncDateUI(computedRow, isHighlighted) {
+    const dateBtn = this.shadowRoot.querySelector('.date-btn');
+    const conceptDateBtn = this.shadowRoot.querySelector('.concept-date-btn');
+    const badge = this.shadowRoot.querySelector('.date-status-badge');
+    if (!dateBtn || !conceptDateBtn || !badge) return;
+
+    if (!isEntryType(computedRow.type)) {
+      conceptDateBtn.hidden = true;
+      badge.hidden = true;
+      return;
+    }
+
+    const status = computeDateStatus(computedRow.date, { completed: isHighlighted });
+    if (status.kind === 'none') {
+      delete dateBtn.dataset.hasDate;
+      dateBtn.title = 'Asociar fecha';
+      dateBtn.setAttribute('aria-label', 'Asociar fecha');
+      conceptDateBtn.hidden = true;
+      conceptDateBtn.textContent = '';
+      delete conceptDateBtn.dataset.status;
+      badge.hidden = true;
+      badge.innerHTML = '';
+      delete badge.dataset.badge;
+      return;
+    }
+
+    dateBtn.dataset.hasDate = 'true';
+    dateBtn.title = `Cambiar o quitar fecha (${status.formatted})`;
+    dateBtn.setAttribute('aria-label', `Cambiar o quitar fecha (${status.formatted})`);
+
+    conceptDateBtn.hidden = false;
+    conceptDateBtn.textContent = `(${status.formatted})`;
+    conceptDateBtn.dataset.status = status.kind;
+    conceptDateBtn.title = `Fecha asociada: ${status.formatted} (clic para editar)`;
+    conceptDateBtn.setAttribute('aria-label', `Fecha asociada ${status.formatted}. Clic para editar.`);
+
+    if (status.kind === 'today' || status.kind === 'overdue' || status.kind === 'soon') {
+      badge.hidden = false;
+      badge.dataset.badge = status.kind;
+      badge.innerHTML = status.kind === 'overdue' ? EXCLAMATION_SVG : '';
+      if (status.kind === 'today') {
+        badge.title = `Fecha de hoy (${status.formatted})`;
+      } else if (status.kind === 'overdue') {
+        badge.title = `Fecha vencida (${status.formatted})`;
+      } else {
+        const d = status.diffDays;
+        badge.title = `Próxima fecha: en ${d} ${d === 1 ? 'día' : 'días'} (${status.formatted})`;
+      }
+    } else {
+      badge.hidden = true;
+      badge.innerHTML = '';
+      delete badge.dataset.badge;
     }
   }
 

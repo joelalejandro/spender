@@ -35,6 +35,7 @@ Este documento define la arquitectura, convenciones e invariantes técnicos de *
   - [`spender-row.js`](js/components/spender-row.js): renderiza una fila de cálculo (`income`, `expense`, `neutral`, `subtotal`, `balance`) o una tarjeta de nota Markdown (`note`). Reconstruye su estructura interna solo cuando cambia entre `'calc'` y `'note'` (`#renderedKind`).
   - [`spender-tabs.js`](js/components/spender-tabs.js): riel derecho de pestañas pastel en escritorio (`> 980px`) y barra superior horizontal en pantallas `<= 980px`, con acciones para ocultar (`Ocultar`) o cerrar (`×`) pestañas y menú `popover="auto"` (**Pestañas**) para mostrar/ocultar documentos.
 - [`js/utils/currency.js`](js/utils/currency.js): formateo en céntimos y `parseUserAmount()` (parser aritmético `+ - * /` de dos pasadas sin `eval()`).
+- [`js/utils/dates.js`](js/utils/dates.js): normalización local `YYYY-MM-DD` (acepta también `DD/MM/YYYY`), formateo `DD/MM/AAAA` y cálculo de estado temporal sin desfase por UTC ni cambios de horario de verano (`computeDateStatus()`).
 - [`js/utils/markdown.js`](js/utils/markdown.js): `renderMarkdownSafe()` (escapado HTML estricto + lista blanca de protocolos en enlaces) y `toggleMarkdownTaskAt()` para casillas `- [ ]`.
 
 ---
@@ -80,3 +81,12 @@ Este documento define la arquitectura, convenciones e invariantes técnicos de *
 
 ### 3.8 Seguridad en Markdown
 - Nunca inyectes texto del usuario en `innerHTML` sin pasar por `escapeHtml()` / `renderMarkdownSafe()`. Los enlaces en Markdown solo pueden aceptar esquemas validados por `sanitizeLinkUrl()` (`http://`, `https://`, `mailto:`, `#`, `/`).
+
+### 3.9 Fechas asociadas en nodos de movimiento
+- Solo los nodos de movimiento (`isEntryType(type)`: `income`, `expense`, `neutral`) admiten propiedad `date` (`'YYYY-MM-DD'` o `null`). Nunca reordenes filas automáticamente por fecha; se respeta el orden manual y `duplicateRow()` copia la fecha.
+- Reglas visuales respecto a la fecha local de hoy (`computeDateStatus`):
+  - Si `highlighted === true` (completado): ocultar el círculo de estado y atenuar `(DD/MM/AAAA)`.
+  - Si `diffDays < 0` (vencido): círculo lleno rojo con `!` y texto `(DD/MM/AAAA)` en rojo para cualquier tipo de movimiento.
+  - Si `diffDays === 0` (hoy): círculo lleno en el color del tipo de nodo (`income` verde, `expense` rojo/coral, `neutral` gris).
+  - Si `0 < diffDays < 3` (1 o 2 días): círculo vacío con borde en el color del tipo de nodo.
+  - En `@media print`: mostrar `(DD/MM/AAAA)` bajo el concepto y ocultar `.date-status-badge` y `.date-popover`.

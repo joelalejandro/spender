@@ -17,6 +17,9 @@ Inspirado en la forma natural de hacer cuentas a mano en papel punteado —suman
   - `# Nota`: bloque de texto libre con soporte **Markdown** (encabezados, énfasis, código, citas, enlaces y listas de tareas interactivas `- [ ]` / `- [x]`).
 - **Expresiones aritméticas en importes**: admite decimales en formato español o internacional (`5.490,95`, `5490,95`, `5,490.95`), cambio automático de signo al anteponer `+` o `-`, y operaciones en línea (`+`, `-`, `*`, `/`) evaluadas de forma segura en céntimos enteros (sin errores de coma flotante ni `eval()`).
 - **Marcado de filas ejecutadas**: cada fila contable incluye una acción de verificación (`✓`) para resaltar movimientos ya pagados o conciliados.
+- **Fechas asociadas e indicadores de vencimiento**:
+  - Los nodos de movimiento (`Ingreso`, `Gasto` y `Neutro`) permiten asociar una fecha (`(DD/MM/AAAA)`) desde su botón de calendario o haciendo clic en la fecha bajo el concepto, mediante un popover con selector nativo, atajo **Hoy** y **Quitar fecha**.
+  - Indicadores visuales automáticos junto al tirador: **círculo vacío** si faltan menos de 3 días (1 o 2 días), **círculo lleno** si es hoy (en el color del tipo de nodo) y **círculo lleno con `!`** + fecha resaltada en rojo si la fecha ya pasó. Al marcar el nodo como completado (`✓`), el círculo se oculta y la fecha se atenúa.
 - **Múltiples documentos con separadores pastel**:
   - Pestañas laterales tipo separador de cuaderno en una paleta de 8 colores pastel (`Alt + Clic` sobre una pestaña cambia su color; `Doble clic` edita el título).
   - Soporte para **ocultar pestañas** sin eliminarlas y volver a mostrarlas en cualquier momento desde el menú **Pestañas** (con contador de ocultas y acción *Mostrar todas*).
@@ -91,6 +94,7 @@ Después abre `http://localhost:8080` en el navegador.
     │   └── spender-tabs.js         # <spender-tabs>: separadores pastel y menú de pestañas ocultas
     └── utils/
         ├── currency.js             # Formato en euros y parser seguro de expresiones aritméticas
+        ├── dates.js                # Fechas locales YYYY-MM-DD, formato DD/MM/AAAA y estado de vencimiento
         └── markdown.js             # Renderizador Markdown seguro frente a XSS y checklists
 ```
 
@@ -110,8 +114,8 @@ Spender exporta e importa tanto hojas individuales como colecciones de documento
       "title": "Cálculo mensual",
       "colorIndex": 0,
       "rows": [
-        { "type": "income", "label": "Sueldo", "amount": 2500 },
-        { "type": "expense", "label": "Alquiler", "amount": 850, "highlighted": true },
+        { "type": "income", "label": "Sueldo", "amount": 2500, "date": "2027-01-01" },
+        { "type": "expense", "label": "Alquiler", "amount": 850, "date": "2027-01-05", "highlighted": true },
         { "type": "subtotal", "label": "" },
         { "type": "note", "text": "**Pendiente:** revisar recibo de luz\n- [ ] Confirmar cargo" },
         { "type": "balance", "label": "Balance" }
